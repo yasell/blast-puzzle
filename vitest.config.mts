@@ -10,7 +10,7 @@ export default defineConfig({
       include: [
         'assets/scripts/core/**/*.ts',
         'assets/scripts/app/**/*.ts',
-        'assets/scripts/view/{BoardLayout,CoverFit,LaunchOptions,Texts}.ts',
+        'assets/scripts/view/{BoardLayout,BurnChoreography,CoverFit,LaunchOptions,Texts}.ts',
       ],
       reporter: ['text', 'html'],
       thresholds: { statements: 98, branches: 95, functions: 100, lines: 98 },

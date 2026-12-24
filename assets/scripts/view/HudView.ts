@@ -8,6 +8,8 @@ const { ccclass, property } = cc._decorator;
 const SCORE_COUNT_SPEED = 8;
 const MOVES_POP_SCALE = 1.3;
 const MOVES_POP_TIME = 0.2;
+const SCORE_POP_SCALE = 1.14;
+const SCORE_POP_TIME = 0.16;
 
 /** The counters at the top of the screen and the announcements over the board. */
 @ccclass
@@ -46,6 +48,12 @@ export class HudView extends cc.Component implements IHudView {
   }
 
   public showScore(score: number, targetScore: number): void {
+    if (this.shownScore !== null && score > this.score && this.scoreLabel !== null) {
+      const node = this.scoreLabel.node;
+      cc.Tween.stopAllByTarget(node);
+      node.scale = SCORE_POP_SCALE;
+      cc.tween(node).to(SCORE_POP_TIME, { scale: 1 }, { easing: 'backOut' }).start();
+    }
     this.score = score;
     this.targetScore = targetScore;
     if (this.shownScore === null) {

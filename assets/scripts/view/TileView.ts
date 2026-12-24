@@ -5,7 +5,10 @@ import { runTween } from './Tweens';
 
 const { ccclass, property } = cc._decorator;
 
-const BURN_TIME = 0.16;
+const BURN_SWELL = 1.15;
+const BURN_SWELL_TIME = 0.06;
+const BURN_TIME = 0.14;
+const GATHERED_SCALE = 0.35;
 const APPEAR_TIME = 0.24;
 const LAND_SQUASH = 0.9;
 const LAND_TIME = 0.14;
@@ -41,6 +44,15 @@ export class TileView extends cc.Component {
   @property({ type: cc.SpriteFrame, tooltip: 'Super tile that burns the whole board' })
   private boardFrame: cc.SpriteFrame | null = null;
 
+  @property({
+    type: [cc.Color],
+    tooltip: 'Color of the shards a color tile bursts into, in the same order as the frames',
+  })
+  private burstColors: cc.Color[] = [];
+
+  @property({ tooltip: 'Color of the shards a super tile bursts into' })
+  private superBurstColor: cc.Color = cc.color(255, 236, 150);
+
   private shownTile: Tile | null = null;
   private currentCell: Cell = { col: 0, row: 0 };
   private shaking: cc.Tween | null = null;
@@ -62,6 +74,13 @@ export class TileView extends cc.Component {
   /** True while the player holds this tile picked for a two-tap action. */
   public get isPicked(): boolean {
     return this.breathing !== null;
+  }
+
+  /** The color of the shards this tile bursts into. */
+  public get burstColor(): cc.Color {
+    const tile = this.tile;
+    const ownColor = tile.type === 'color' ? this.burstColors[tile.color] : undefined;
+    return ownColor ?? this.superBurstColor;
   }
 
   /** How many colors of tiles this prefab can draw. */
@@ -103,10 +122,31 @@ export class TileView extends cc.Component {
     );
   }
 
-  /** Disappears: the tile has been burned. */
-  public burn(): Promise<void> {
+  /**
+   * Disappears: the tile has been burned. It waits for `delay` seconds, swells for an instant
+   * and bursts; `onBurst` is called at that moment.
+   */
+  public burn(delay: number, onBurst: () => void): Promise<void> {
     return runTween(
-      cc.tween(this.node).to(BURN_TIME, { scale: 0, opacity: 0 }, { easing: 'backIn' }),
+      cc
+        .tween(this.node)
+        .delay(delay)
+        .to(BURN_SWELL_TIME, { scale: BURN_SWELL })
+        .call(onBurst)
+        .to(BURN_TIME, { scale: 0, opacity: 0 }, { easing: 'quadIn' }),
+    );
+  }
+
+  /** Flies into the point and vanishes there: the tile becomes a part of a reward. */
+  public gatherTo(position: Point, duration: number): Promise<void> {
+    return runTween(
+      cc
+        .tween(this.node)
+        .to(
+          duration,
+          { x: position.x, y: position.y, scale: GATHERED_SCALE, opacity: 0 },
+          { easing: 'backIn' },
+        ),
     );
   }
 

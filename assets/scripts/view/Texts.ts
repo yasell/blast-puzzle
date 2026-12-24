@@ -16,6 +16,11 @@ export function scoreText(score: number, targetScore: number): string {
   return `${score}/${targetScore}`;
 }
 
+/** The points of one burn, as they float up from the board. */
+export function pointsGained(points: number): string {
+  return `+${points}`;
+}
+
 /** Headline of the end screen. */
 export function resultTitle(result: GameSnapshot): string {
   if (result.lossReason !== null) {

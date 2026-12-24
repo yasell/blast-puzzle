@@ -1,10 +1,14 @@
 import { CellTapListener, IBoardView } from '../app/IBoardView';
 import { BoardSnapshot } from '../core/board/Board';
 import { Cell, GridSize, cellOfIndex, sameCell } from '../core/board/Grid';
-import { Tile, TileId } from '../core/board/Tile';
+import { BurnPattern, Tile, TileId } from '../core/board/Tile';
 import { TileMove } from '../core/board/TileChanges';
 import { BurnStep, SettleStep, TurnStep } from '../core/TurnResult';
 import { BoardLayout } from './BoardLayout';
+import { burnDelay, burnReach, burnSpreadTime } from './BurnChoreography';
+import { BurnEffects } from './BurnEffects';
+import { Point } from './Geometry';
+import { ScorePopups } from './ScorePopups';
 import { TileView } from './TileView';
 
 const { ccclass, property } = cc._decorator;
@@ -15,6 +19,20 @@ const SWAP_TIME = 0.25;
 const SHUFFLE_TIME = 0.4;
 /** Added to the draw order of tiles that must not be covered, far above any row of the board. */
 const TOP_LAYER_LIFT = 1000;
+const GATHER_TIME = 0.24;
+/** Shards of one burn are shared among its tiles, so a large burn does not flood the screen. */
+const SHARDS_PER_BURN = 130;
+const MIN_SHARDS_PER_TILE = 2;
+const MAX_SHARDS_PER_TILE = 7;
+const REWARD_SHARDS = 12;
+/** Width of a rocket trail, as a share of a cell. */
+const BEAM_THICKNESS = 0.6;
+/** A shock wave keeps going for a moment after it has reached the last tile. */
+const WAVE_EXTRA_TIME = 0.2;
+const RADIUS_SHAKE = 7;
+const BOARD_SHAKE = 14;
+const SHAKE_STEPS = 6;
+const SHAKE_STEP_TIME = 0.04;
 
 /**
  * The board on screen: draws the tiles, plays the steps of a turn and reports taps as cells.
@@ -42,11 +60,24 @@ export class BoardView extends cc.Component implements IBoardView {
   @property({ tooltip: 'Space kept free between the edges of this node and the grid' })
   private padding = 0;
 
+  @property({
+    type: BurnEffects,
+    tooltip: 'Draws bursts and blasts over the tiles; its node is scaled together with the tiles',
+  })
+  private effects: BurnEffects | null = null;
+
+  @property({ type: ScorePopups, tooltip: 'Shows the points of a burn floating up from it' })
+  private popups: ScorePopups | null = null;
+
+  @property({ type: cc.Node, tooltip: 'Shaken by the large blasts; usually the whole field' })
+  private shakeTarget: cc.Node | null = null;
+
   private readonly tiles = new Map<TileId, TileView>();
   private pool: cc.NodePool | null = null;
   private layout: BoardLayout | null = null;
   private grid: GridSize = { cols: 0, rows: 0 };
   private listener: CellTapListener | null = null;
+  private shakeHome: cc.Vec2 | null = null;
 
   public show(board: BoardSnapshot): void {
     this.clear();
@@ -57,6 +88,9 @@ export class BoardView extends cc.Component implements IBoardView {
     };
     this.layout = new BoardLayout(this.grid, area, { cellSize: this.cellSize, lip: this.tileLip });
     this.layer().scale = this.layout.scale;
+    if (this.effects !== null) {
+      this.effects.node.scale = this.layout.scale;
+    }
     board.tiles.forEach((tile, index) => {
       if (tile !== null) {
         this.addTile(tile, cellOfIndex(board, index));
@@ -124,17 +158,107 @@ export class BoardView extends cc.Component implements IBoardView {
   }
 
   private async playBurn(step: BurnStep): Promise<void> {
-    await Promise.all(step.tiles.map((burned) => this.burnTile(burned.tile.id)));
-    if (step.reward !== null) {
-      await this.addTile(step.reward, step.origin).appear();
+    const origin = this.boardLayout().positionOf(step.origin);
+    if (this.popups !== null) {
+      this.popups.show(step.points, this.layer().convertToWorldSpaceAR(cc.v2(origin.x, origin.y)));
     }
+    if (step.reward !== null) {
+      // The group is pressed into the tapped cell, and the reward comes out of it.
+      await Promise.all(step.tiles.map((burned) => this.gatherTile(burned.tile.id, origin)));
+      const reward = this.addTile(step.reward, step.origin);
+      if (this.effects !== null) {
+        this.effects.burst(origin, reward.burstColor, REWARD_SHARDS);
+      }
+      await reward.appear();
+      return;
+    }
+
+    this.showBlast(step, origin);
+    const shards = Math.max(
+      MIN_SHARDS_PER_TILE,
+      Math.min(MAX_SHARDS_PER_TILE, Math.round(SHARDS_PER_BURN / step.tiles.length)),
+    );
+    await Promise.all(
+      step.tiles.map((burned) =>
+        this.burnTile(burned.tile.id, burnDelay(step.pattern, step.origin, burned.cell), shards),
+      ),
+    );
   }
 
-  private async burnTile(id: TileId): Promise<void> {
+  /** What a burn shows besides its tiles disappearing: nothing for a group, a blast otherwise. */
+  private showBlast(step: BurnStep, origin: Point): void {
+    const effects = this.effects;
+    if (effects === null) {
+      return;
+    }
+    const cells = step.tiles.map((burned) => burned.cell);
+    const reach = burnReach(step.pattern, step.origin, cells);
+    const spreadTime = burnSpreadTime(step.pattern, reach);
+    const length = (reach + 0.5) * this.cellSize;
+    const thickness = this.cellSize * BEAM_THICKNESS;
+    // A new burn pattern does not compile until it is given a look here.
+    const blasts: Record<BurnPattern, () => void> = {
+      group: () => undefined,
+      row: () => effects.beam(origin, length, thickness, false, spreadTime),
+      column: () => effects.beam(origin, length, thickness, true, spreadTime),
+      radius: () => {
+        effects.ring(origin, length, spreadTime + WAVE_EXTRA_TIME);
+        this.shake(RADIUS_SHAKE);
+      },
+      board: () => {
+        effects.flash();
+        effects.ring(origin, length, spreadTime + WAVE_EXTRA_TIME);
+        this.shake(BOARD_SHAKE);
+      },
+    };
+    blasts[step.pattern]();
+  }
+
+  private async burnTile(id: TileId, delay: number, shards: number): Promise<void> {
+    const view = this.takeTile(id);
+    const position = this.boardLayout().positionOf(view.cell);
+    const color = view.burstColor;
+    await view.burn(delay, () => {
+      if (this.effects !== null) {
+        this.effects.burst(position, color, shards);
+      }
+    });
+    this.tilePool().put(view.node);
+  }
+
+  private async gatherTile(id: TileId, into: Point): Promise<void> {
+    const view = this.takeTile(id);
+    await view.gatherTo(into, GATHER_TIME);
+    this.tilePool().put(view.node);
+  }
+
+  /** Takes the tile off the books: from now on it is only an animation. */
+  private takeTile(id: TileId): TileView {
     const view = this.tileOf(id);
     this.tiles.delete(id);
-    await view.burn();
-    this.tilePool().put(view.node);
+    return view;
+  }
+
+  /** Jolts the field: a few quick moves that die out, ending exactly where it stood. */
+  private shake(strength: number): void {
+    const target = this.shakeTarget;
+    if (target === null) {
+      return;
+    }
+    if (this.shakeHome === null) {
+      this.shakeHome = target.getPosition();
+    }
+    const home = this.shakeHome;
+    cc.Tween.stopAllByTarget(target);
+    let jolts = cc.tween(target);
+    for (let i = 0; i < SHAKE_STEPS; i++) {
+      const reach = strength * (1 - i / SHAKE_STEPS);
+      jolts = jolts.to(SHAKE_STEP_TIME, {
+        x: home.x + (Math.random() * 2 - 1) * reach,
+        y: home.y + (Math.random() * 2 - 1) * reach,
+      });
+    }
+    jolts.to(SHAKE_STEP_TIME, { x: home.x, y: home.y }).start();
   }
 
   /** Tiles fall into the gaps and new ones drop in from above the board, all at once. */

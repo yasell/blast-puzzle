@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { GameSnapshot } from '../../assets/scripts/core/GameState';
 import {
+  pointsGained,
   resultDetails,
   resultTitle,
   scoreText,
@@ -23,6 +24,12 @@ function result(overrides: Partial<GameSnapshot>): GameSnapshot {
 describe('the score counter', () => {
   it('shows the score next to the target', () => {
     expect(scoreText(221, 500)).toBe('221/500');
+  });
+});
+
+describe('the points floating up from a burn', () => {
+  it('are shown with a plus', () => {
+    expect(pointsGained(16)).toBe('+16');
   });
 });
 
