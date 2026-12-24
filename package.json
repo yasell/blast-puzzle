@@ -1,0 +1,39 @@
+{
+  "name": "blast-puzzle",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Blast puzzle prototype: Cocos Creator 2.4 + TypeScript",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:es5": "tsx tools/emit-es5.ts && vitest run --config vitest.es5.config.mts",
+    "coverage": "vitest run --coverage",
+    "typecheck": "npm run tsc -- -p tsconfig.json && npm run tsc -- -p tsconfig.core.json && npm run tsc -- -p tsconfig.node.json",
+    "tsc": "node node_modules/typescript/bin/tsc",
+    "check:cocos": "tsx tools/check-cocos-compat.ts",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "simulate": "tsx tools/simulate.ts",
+    "build:web": "tsx tools/build-web.ts",
+    "serve": "tsx tools/serve-build.ts",
+    "deploy": "tsx tools/deploy-pages.ts",
+    "check": "npm run lint && npm run format:check && npm run typecheck && npm run check:cocos && npm run coverage && npm run test:es5"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.0.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
+    "typescript": "~5.9.3",
+    "typescript-cocos": "npm:typescript@3.9.2",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^5.1.2"
+  }
+}

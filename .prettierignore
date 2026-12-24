@@ -1,0 +1,19 @@
+# Cocos Creator working folders and files the editor owns
+library/
+temp/
+local/
+build/
+settings/
+packages/
+project.json
+creator.d.ts
+*.meta
+*.fire
+*.prefab
+*.anim
+
+# Tooling output
+node_modules/
+coverage/
+.cache/
+package-lock.json

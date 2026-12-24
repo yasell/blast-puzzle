@@ -1,0 +1,33 @@
+{
+  "start-scene": "6c37fb0a-6636-4bf5-b347-bd41b351ec08",
+  "design-resolution-width": 1080,
+  "design-resolution-height": 1920,
+  "fit-width": true,
+  "fit-height": true,
+  "excluded-modules": [
+    "Collider",
+    "DragonBones",
+    "EditBox",
+    "MotionStreak",
+    "Native Socket",
+    "Physics",
+    "PageView",
+    "PageViewIndicator",
+    "RichText",
+    "Slider",
+    "ScrollBar",
+    "ScrollView",
+    "Spine Skeleton",
+    "StudioComponent",
+    "Toggle",
+    "TiledMap",
+    "VideoPlayer",
+    "WebView",
+    "3D Primitive",
+    "SubContext",
+    "3D Physics/cannon.js",
+    "3D Physics/Builtin",
+    "3D Physics Framework",
+    "3D Particle"
+  ]
+}

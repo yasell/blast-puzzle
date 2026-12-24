@@ -1,0 +1,17 @@
+# Cocos Creator: caches and build output (assets/, settings/ and *.meta files are versioned)
+/library/
+/temp/
+/local/
+/build/
+
+# Node
+node_modules/
+coverage/
+.cache/
+*.log
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

@@ -1,0 +1,26 @@
+{
+  // Game code, checked the way the Cocos Creator 2.4 editor compiles it: CommonJS modules, ES5
+  // output, every file on its own. The editor ignores this file and uses its own compiler
+  // settings, so the options below mirror them on purpose; do not "modernise" target or module.
+  "compilerOptions": {
+    "target": "es5",
+    "module": "commonjs",
+    "lib": ["es2015", "es2017", "dom"],
+    "experimentalDecorators": true,
+    "isolatedModules": true,
+
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "forceConsistentCasingInFileNames": true,
+
+    "types": [],
+    "skipLibCheck": true,
+    "noEmit": true
+  },
+  "include": ["assets/**/*.ts", "creator.d.ts"],
+  "exclude": ["node_modules", "library", "local", "temp", "build", "settings"]
+}

@@ -1,0 +1,9 @@
+{
+  // Purity check for the engine-independent layers. There is no DOM library and no creator.d.ts
+  // here, so any use of `cc`, `window` or `document` in core/ or app/ fails to compile.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["es2015", "es2017"]
+  },
+  "include": ["assets/scripts/core/**/*.ts", "assets/scripts/app/**/*.ts"]
+}
