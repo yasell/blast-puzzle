@@ -59,6 +59,13 @@ export default defineConfig([
           message: 'Namespaces cannot be compiled by the Cocos Creator 2.4 editor.',
         },
       ],
+      // To read the default values of properties, the engine constructs a component once while
+      // its script is still loading. A class or a constant declared further down the file does
+      // not exist yet at that moment, even though the same code works later in the game.
+      '@typescript-eslint/no-use-before-define': [
+        'error',
+        { functions: false, classes: true, variables: true },
+      ],
     },
   },
 

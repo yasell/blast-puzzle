@@ -38,6 +38,55 @@ interface Ring {
 }
 
 /**
+ * Hands out nodes made from a prefab and takes them back, so a burst creates no garbage.
+ *
+ * Declared above the component on purpose: the engine constructs the component once while this
+ * script is loading, to read the default values of its properties, and the supplies are created
+ * in that constructor.
+ */
+class NodeSupply {
+  private readonly pool = new cc.NodePool();
+
+  public take(
+    prefab: cc.Prefab | null,
+    parent: cc.Node,
+    at: Point,
+    color: cc.Color,
+    scale: number,
+  ): cc.Node {
+    if (prefab === null) {
+      throw new Error('BurnEffects: a prefab of the effects is not set in the scene');
+    }
+    const node = this.pool.get() ?? cc.instantiate(prefab);
+    node.color = color;
+    node.opacity = 255;
+    node.scale = scale;
+    node.angle = 0;
+    node.setPosition(at.x, at.y);
+    node.parent = parent;
+    return node;
+  }
+
+  public give(node: cc.Node): void {
+    this.pool.put(node);
+  }
+
+  /** Makes nodes ahead of time. */
+  public reserve(prefab: cc.Prefab | null, count: number): void {
+    if (prefab === null) {
+      return;
+    }
+    for (let i = this.pool.size(); i < count; i++) {
+      this.pool.put(cc.instantiate(prefab));
+    }
+  }
+
+  public clear(): void {
+    this.pool.clear();
+  }
+}
+
+/**
  * What a burn looks like besides the tiles disappearing: sparks, rocket trails, shock waves and
  * flashes. Everything is drawn in the coordinates of this node, which the board keeps in step
  * with its tile layer. Nothing here affects the game: the effects only decorate a turn that has
@@ -279,48 +328,5 @@ export class BurnEffects extends cc.Component {
     node.color = color;
     node.parent = this.lights();
     return node;
-  }
-}
-
-/** Hands out nodes made from a prefab and takes them back, so a burst creates no garbage. */
-class NodeSupply {
-  private readonly pool = new cc.NodePool();
-
-  public take(
-    prefab: cc.Prefab | null,
-    parent: cc.Node,
-    at: Point,
-    color: cc.Color,
-    scale: number,
-  ): cc.Node {
-    if (prefab === null) {
-      throw new Error('BurnEffects: a prefab of the effects is not set in the scene');
-    }
-    const node = this.pool.get() ?? cc.instantiate(prefab);
-    node.color = color;
-    node.opacity = 255;
-    node.scale = scale;
-    node.angle = 0;
-    node.setPosition(at.x, at.y);
-    node.parent = parent;
-    return node;
-  }
-
-  public give(node: cc.Node): void {
-    this.pool.put(node);
-  }
-
-  /** Makes nodes ahead of time. */
-  public reserve(prefab: cc.Prefab | null, count: number): void {
-    if (prefab === null) {
-      return;
-    }
-    for (let i = this.pool.size(); i < count; i++) {
-      this.pool.put(cc.instantiate(prefab));
-    }
-  }
-
-  public clear(): void {
-    this.pool.clear();
   }
 }
