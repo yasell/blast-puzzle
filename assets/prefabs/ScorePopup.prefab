@@ -39,8 +39,8 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 120,
-      "height": 76
+      "width": 120.82,
+      "height": 105.76
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -91,7 +91,6 @@
     ],
     "_srcBlendFactor": 770,
     "_dstBlendFactor": 771,
-    "_useOriginalSize": false,
     "_string": "+16",
     "_N$string": "+16",
     "_fontSize": 60,
@@ -138,7 +137,7 @@
     "asset": {
       "__id__": 0
     },
-    "fileId": "b6Yji8NzNA3ZvC2zVb9XO4",
+    "fileId": "",
     "sync": false
   }
 ]
