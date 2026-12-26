@@ -1,0 +1,92 @@
+<!doctype html>
+<!--
+  The page that hosts the web build. The editor copies this folder over its own output, so this
+  file replaces the page Cocos Creator generates. The loading sequence at the bottom is the
+  editor's own; the title, the language, the description and the loading screen are ours.
+-->
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+
+    <title>Blast Puzzle</title>
+    <meta
+      name="description"
+      content="Головоломка с механикой Blast: прототип на Cocos Creator 2.4 и TypeScript."
+    />
+    <meta name="theme-color" content="#954861" />
+
+    <meta
+      name="viewport"
+      content="width=device-width,user-scalable=no,initial-scale=1,minimum-scale=1,maximum-scale=1"
+    />
+
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="format-detection" content="telephone=no" />
+
+    <!-- force webkit on 360 -->
+    <meta name="renderer" content="webkit" />
+    <meta name="force-rendering" content="webkit" />
+    <!-- force edge on IE -->
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <meta name="msapplication-tap-highlight" content="no" />
+
+    <!-- force full screen on some browsers -->
+    <meta name="full-screen" content="yes" />
+    <meta name="x5-fullscreen" content="true" />
+    <meta name="360-fullscreen" content="true" />
+    <meta name="x5-page-mode" content="app" />
+
+    <link rel="stylesheet" type="text/css" href="style-mobile.css" />
+    <link rel="icon" href="favicon.ico" />
+  </head>
+  <body>
+    <canvas id="GameCanvas" oncontextmenu="event.preventDefault()" tabindex="0"></canvas>
+
+    <!-- The loading screen. The boot script of the engine shows it, moves the bar and hides it. -->
+    <div id="splash">
+      <div class="splash-content">
+        <div class="splash-tiles"></div>
+        <div class="splash-title">Blast Puzzle</div>
+        <div class="progress-bar stripes">
+          <span style="width: 0%"></span>
+        </div>
+      </div>
+    </div>
+
+    <noscript>Для игры нужен JavaScript.</noscript>
+
+    <script src="src/settings.js" charset="utf-8"></script>
+
+    <script src="main.js" charset="utf-8"></script>
+
+    <script type="text/javascript">
+      (function () {
+        var debug = window._CCSettings.debug;
+        var splash = document.getElementById('splash');
+        splash.style.display = 'block';
+
+        function loadScript(moduleName, cb) {
+          function scriptLoaded() {
+            document.body.removeChild(domScript);
+            domScript.removeEventListener('load', scriptLoaded, false);
+            cb && cb();
+          }
+          var domScript = document.createElement('script');
+          domScript.async = true;
+          domScript.src = moduleName;
+          domScript.addEventListener('load', scriptLoaded, false);
+          document.body.appendChild(domScript);
+        }
+
+        loadScript(debug ? 'cocos2d-js.js' : 'cocos2d-js-min.js', function () {
+          if (CC_PHYSICS_BUILTIN || CC_PHYSICS_CANNON) {
+            loadScript(debug ? 'physics.js' : 'physics-min.js', window.boot);
+          } else {
+            window.boot();
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>
