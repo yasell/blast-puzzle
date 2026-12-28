@@ -16,6 +16,15 @@ describe('SeededRandom', () => {
     expect(draw(1, 50, 1000)).not.toEqual(draw(2, 50, 1000));
   });
 
+  // Taken from another implementation of the algorithm. If these numbers change, every link with
+  // ?seed= opens a different game, and the other tests would not notice.
+  it.each([
+    { seed: 42, numbers: [601, 448, 852, 669, 174, 526, 273, 624, 865, 472] },
+    { seed: 1798020000000, numbers: [215, 281, 274, 477, 805] },
+  ])('gives the numbers of mulberry32 for the seed $seed', ({ seed, numbers }) => {
+    expect(draw(seed, numbers.length, 1000)).toEqual(numbers);
+  });
+
   it('stays within the requested range', () => {
     for (const value of draw(7, 2000, 5)) {
       expect(Number.isInteger(value) && value >= 0 && value < 5).toBe(true);
