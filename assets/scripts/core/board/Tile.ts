@@ -1,13 +1,14 @@
 /** Stable identity of a tile. Lets the view follow one tile across turns. */
 export type TileId = number;
 
+/** All kinds of super tiles. A new kind is added here, and the type follows. */
+export const SUPER_TILE_KINDS = ['row', 'column', 'radius', 'board'] as const;
+
 /** What a super tile burns when it goes off. */
-export type SuperTileKind = 'row' | 'column' | 'radius' | 'board';
+export type SuperTileKind = (typeof SUPER_TILE_KINDS)[number];
 
 /** The shape of a burned area: a color group, or the area of a blast. */
 export type BurnPattern = 'group' | SuperTileKind;
-
-export const SUPER_TILE_KINDS: ReadonlyArray<SuperTileKind> = ['row', 'column', 'radius', 'board'];
 
 export interface ColorTile {
   readonly id: TileId;
