@@ -10,7 +10,16 @@
   "packable": true,
   "width": 1280,
   "height": 720,
-  "platformSettings": {},
+  "platformSettings": {
+    "web": {
+      "formats": [
+        {
+          "name": "jpg",
+          "quality": 85
+        }
+      ]
+    }
+  },
   "subMetas": {
     "img_bg_game": {
       "ver": "1.0.6",
