@@ -1,4 +1,4 @@
-import { RadiusShape } from '../shapes/AreaShapes';
+import { IAreaShape } from '../shapes/IAreaShape';
 import { Turn } from '../Turn';
 import { RejectReason } from '../TurnResult';
 import { Burner } from './Burner';
@@ -9,7 +9,7 @@ import { IActionHandler } from './IActionHandler';
 export class BombHandler implements IActionHandler<BombAction> {
   constructor(
     private readonly burner: Burner,
-    private readonly blastArea: RadiusShape,
+    private readonly blastArea: IAreaShape,
   ) {}
 
   public handle(action: BombAction, turn: Turn): RejectReason | null {
