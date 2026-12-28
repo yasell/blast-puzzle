@@ -169,7 +169,7 @@ export class BoardView extends cc.Component implements IBoardView {
       if (this.effects !== null) {
         this.effects.burst(origin, reward.burstColor, REWARD_SHARDS);
       }
-      await reward.appear();
+      reward.appear(); // it goes on growing while the tiles fall, and may be falling itself
       return;
     }
 
@@ -214,16 +214,23 @@ export class BoardView extends cc.Component implements IBoardView {
     blasts[step.pattern]();
   }
 
-  private async burnTile(id: TileId, delay: number, shards: number): Promise<void> {
+  /**
+   * Resolves when the tile bursts; what is left of it shrinks away while the next step plays. The
+   * node returns to the pool only after that, because the pool stops everything that animates it.
+   */
+  private burnTile(id: TileId, delay: number, shards: number): Promise<void> {
     const view = this.takeTile(id);
     const position = this.boardLayout().positionOf(view.cell);
     const color = view.burstColor;
-    await view.burn(delay, () => {
-      if (this.effects !== null) {
-        this.effects.burst(position, color, shards);
-      }
+    return new Promise<void>((burst) => {
+      const gone = view.burn(delay, () => {
+        if (this.effects !== null) {
+          this.effects.burst(position, color, shards);
+        }
+        burst();
+      });
+      void gone.then(() => this.tilePool().put(view.node));
     });
-    this.tilePool().put(view.node);
   }
 
   private async gatherTile(id: TileId, into: Point): Promise<void> {

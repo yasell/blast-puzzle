@@ -13,8 +13,9 @@ export interface IBoardView {
   show(board: BoardSnapshot): void;
 
   /**
-   * Plays one step of a turn. The promise settles when its animation has finished; the
-   * scenario sends nothing else to the board until then.
+   * Plays one step of a turn. The promise settles as soon as the next step can be shown, even if
+   * the end of the animation is still playing; the scenario sends nothing else to the board until
+   * then.
    */
   play(step: TurnStep): Promise<void>;
 

@@ -110,16 +110,20 @@ export class TileView extends cc.Component {
     );
   }
 
-  /** Falls into a cell below, picking up speed, and gives a little when it lands. */
+  /**
+   * Falls into a cell below, picking up speed, and gives a little when it lands. The promise
+   * resolves on landing: the tile is in its place, and there is no need to wait for the rest.
+   */
   public fallTo(cell: Cell, position: Point, duration: number): Promise<void> {
     this.currentCell = cell;
-    return runTween(
-      cc
-        .tween(this.node)
+    return new Promise<void>((land) => {
+      cc.tween(this.node)
         .to(duration, { x: position.x, y: position.y }, { easing: 'quadIn' })
+        .call(land)
         .to(LAND_TIME / 3, { scaleY: LAND_SQUASH })
-        .to((LAND_TIME * 2) / 3, { scaleY: 1 }, { easing: 'backOut' }),
-    );
+        .to((LAND_TIME * 2) / 3, { scaleY: 1 }, { easing: 'backOut' })
+        .start();
+    });
   }
 
   /**
@@ -150,10 +154,13 @@ export class TileView extends cc.Component {
     );
   }
 
-  /** Pops up from nothing: a super tile given as a reward. */
-  public appear(): Promise<void> {
+  /**
+   * Pops up from nothing: a super tile given as a reward. It may begin to fall before it has
+   * grown, so whatever moves a tile must not stop its other animations.
+   */
+  public appear(): void {
     this.node.scale = 0;
-    return runTween(cc.tween(this.node).to(APPEAR_TIME, { scale: 1 }, { easing: 'backOut' }));
+    cc.tween(this.node).to(APPEAR_TIME, { scale: 1 }, { easing: 'backOut' }).start();
   }
 
   /** Marks the tile as picked: it breathes until it is let go. */
