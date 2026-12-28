@@ -1,80 +1,80 @@
 # Blast Puzzle
 
-Прототип головоломки с механикой Blast на Cocos Creator 2.4.x и TypeScript.
+A prototype of a puzzle game with the Blast mechanic, built with Cocos Creator 2.4.x and TypeScript.
 
-**[Играть в браузере](https://yasell.github.io/blast-puzzle/)** · [![CI](https://github.com/yasell/blast-puzzle/actions/workflows/ci.yml/badge.svg)](https://github.com/yasell/blast-puzzle/actions/workflows/ci.yml)
+**[Play in the browser](https://yasell.github.io/blast-puzzle/)** · [![CI](https://github.com/yasell/blast-puzzle/actions/workflows/ci.yml/badge.svg)](https://github.com/yasell/blast-puzzle/actions/workflows/ci.yml)
 
-Сделано основное задание и все четыре дополнительных. Игра проходится целиком: поле, ходы и очки, оба бустера, супер-тайлы, перемешивание, победа, оба вида поражения и новая партия. Экран собран по макету.
+The main task and all four extra ones are done. The game can be played from start to finish: the board, moves and score, both boosters, super tiles, reshuffling, a win, both kinds of loss and a new game. The screen is built from the mockup.
 
-| Задание                                               | Правила (`core`)                                 | Экран (`view`)                                       |
+| Task                                                  | Rules (`core`)                                   | Screen (`view`)                                      |
 | ----------------------------------------------------- | ------------------------------------------------ | ---------------------------------------------------- |
-| Сжигание группы, падение, досыпка                     | `TapHandler`, `GroupFinder`, `Gravity`, `Refill` | `BoardView`, `StepPlayer`, `TileView`, `BurnEffects` |
-| Подсчёт ходов и очков                                 | `GameState`, `QuadraticScorePolicy`              | `HudView`, `ScorePopups`                             |
-| Победа и поражение                                    | `Game`, `GameState`                              | `ResultView`                                         |
-| Доп.: перемешивание поля, до 3 раз                    | `MoveFinder`, `Shuffler`                         | `StepPlayer`, `Toast`                                |
-| Доп.: бустер «бомба»                                  | `BombHandler`                                    | `BoostersView`, `BoosterButton`                      |
-| Доп.: бустер «телепорт»                               | `TeleportHandler`                                | `BoostersView`, `BoardTiles`, `StepPlayer`           |
-| Доп.: супер-тайлы — строка, столбец, радиус, всё поле | `SuperTilePolicy`, `AreaShapes`, `BurnResolver`  | `TileView`, `BurnEffects`                            |
+| Burning a group, falling, refilling                   | `TapHandler`, `GroupFinder`, `Gravity`, `Refill` | `BoardView`, `StepPlayer`, `TileView`, `BurnEffects` |
+| Counting moves and score                              | `GameState`, `QuadraticScorePolicy`              | `HudView`, `ScorePopups`                             |
+| Winning and losing                                    | `Game`, `GameState`                              | `ResultView`                                         |
+| Extra: reshuffling the board, up to 3 times           | `MoveFinder`, `Shuffler`                         | `StepPlayer`, `Toast`                                |
+| Extra: the bomb booster                               | `BombHandler`                                    | `BoostersView`, `BoosterButton`                      |
+| Extra: the teleport booster                           | `TeleportHandler`                                | `BoostersView`, `BoardTiles`, `StepPlayer`           |
+| Extra: super tiles (row, column, radius, whole board) | `SuperTilePolicy`, `AreaShapes`, `BurnResolver`  | `TileView`, `BurnEffects`                            |
 
-## Быстрый старт
+## Quick start
 
-Нужен Node.js 22 (не ниже 22.13) или 24: этого требуют Vitest и ESLint. Проверки в CI идут на Node 22.
+You need Node.js 22 (22.13 or later) or 24: Vitest and ESLint require it. CI runs the checks on Node 22.
 
 ```bash
 npm install
-npm run check      # линтер, форматирование, типы, совместимость с Cocos, тесты с покрытием, тесты на ES5-сборке
-npm run simulate   # баланс: боты играют тысячи партий на настоящих правилах
+npm run check      # linter, formatting, types, Cocos compatibility, tests with coverage, tests on the ES5 build
+npm run simulate   # balance: bots play thousands of games on the real rules
 ```
 
-Редактор Cocos для этого не нужен: правила и сценарий игры — обычный TypeScript.
+The Cocos editor is not needed for this: the rules and the game scenario are plain TypeScript.
 
-Чтобы запустить саму игру, нужен Cocos Creator 2.4.x (проект сохранён в 2.4.15). Папка репозитория и есть проект: открыть её в редакторе, открыть сцену `assets/scenes/Game.fire` и нажать кнопку предпросмотра.
+To run the game itself you need Cocos Creator 2.4.x (the project was saved in 2.4.15). The repository folder is the project: open it in the editor, open the scene `assets/scenes/Game.fire` and press the preview button.
 
-Сборка для браузера делается из командной строки:
+The browser build is made from the command line:
 
 ```bash
-npm run build:web  # сборка web-mobile редактором, результат в build/web-mobile
-npm run serve      # открыть сборку на http://localhost:4173
-npm run test:e2e   # сыграть в сборку в браузерах и сверить экран с ядром
-npm run deploy     # выложить сборку на GitHub Pages
+npm run build:web  # build web-mobile with the editor, the result goes to build/web-mobile
+npm run serve      # serve the build at http://localhost:4173
+npm run test:e2e   # play the build in browsers and compare the screen with the core
+npm run deploy     # publish the build to GitHub Pages
 ```
 
-Путь к редактору задаётся переменной `COCOS_CREATOR`; обычные места установки скрипт проверяет сам. Окно редактора с этим проектом на время сборки нужно закрыть.
+The path to the editor is set in the `COCOS_CREATOR` environment variable; the script checks the usual install locations by itself. The editor window with this project has to stay closed during the build.
 
-Собрать игру может только редактор, а на CI его нет. Поэтому сборку выкладывает разработчик: `npm run deploy` заменяет содержимое ветки `gh-pages` свежей сборкой из `build/web-mobile`. Проверки кода при этом идут на CI при каждом пуше.
+Only the editor can build the game, and CI does not have it. So the build is published by a developer: `npm run deploy` replaces the contents of the `gh-pages` branch with the fresh build from `build/web-mobile`. The code itself is checked on CI on every push.
 
-Партию и уровень можно задать в адресе страницы:
+The game and its level can be set in the address of the page:
 
-| Параметр                      | Что делает                                                                                                                                  |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `seed=42`                     | Одна и та же партия при каждом открытии; следующие партии идут с сидами 43, 44 и так далее. Сид каждой партии игра пишет в консоль браузера |
-| `cols`, `rows`, `colors`      | Размер поля и число цветов. `?cols=3&rows=3&colors=5` — тесное поле, на котором быстро случается перемешивание                              |
-| `moves`, `target`, `shuffles` | Число ходов, цель по очкам и число перемешиваний                                                                                            |
+| Parameter                     | What it does                                                                                                                                             |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `seed=42`                     | The same game every time the page is opened; the games after it use the seeds 43, 44 and so on. The seed of every game is printed to the browser console |
+| `cols`, `rows`, `colors`      | The size of the board and the number of colors. `?cols=3&rows=3&colors=5` is a tight board that soon needs a reshuffle                                   |
+| `moves`, `target`, `shuffles` | The number of moves, the score target and the number of reshuffles                                                                                       |
 
-Адрес, который описывает невозможный уровень, игнорируется целиком. Пример: [поле 3 × 3 с перемешиванием](https://yasell.github.io/blast-puzzle/?cols=3&rows=3&colors=5).
+Example: [a 3 × 3 board with a reshuffle](https://yasell.github.io/blast-puzzle/?cols=3&rows=3&colors=5). If the address describes an impossible level, all of its level parameters are ignored.
 
-## Архитектура
+## Architecture
 
-Три слоя, зависимости направлены в одну сторону: `view → app → core`.
+Three layers, with dependencies pointing one way: `view → app → core`.
 
-| Слой   | Что в нём                                      | Зависит от движка |
-| ------ | ---------------------------------------------- | :---------------: |
-| `core` | Правила игры: поле, ход, очки, бустеры         |        нет        |
-| `app`  | Сценарий игры: что делать с тапом, когда ждать |        нет        |
-| `view` | Компоненты Cocos: спрайты, анимации, ввод      |        да         |
+| Layer  | What is in it                                          | Depends on the engine |
+| ------ | ------------------------------------------------------ | :-------------------: |
+| `core` | The rules of the game: board, turn, score, boosters    |          no           |
+| `app`  | The game scenario: what to do with a tap, when to wait |          no           |
+| `view` | Cocos components: sprites, animations, input           |          yes          |
 
 ```mermaid
 flowchart LR
-  View["view<br/>компоненты Cocos"] -- "тап, бустер" --> App["app<br/>сценарий игры"]
-  App -- "dispatch(action)" --> Core["core<br/>правила"]
-  Core -- "TurnResult: шаги" --> App
-  App -- "шаги для анимации" --> View
+  View["view<br/>Cocos components"] -- "tap, booster" --> App["app<br/>game scenario"]
+  App -- "dispatch(action)" --> Core["core<br/>rules"]
+  Core -- "TurnResult: steps" --> App
+  App -- "steps to animate" --> View
 ```
 
-### Ход — это данные
+### A turn is data
 
-Модель считает ход целиком и сразу, а наружу отдаёт упорядоченный список шагов.
-Отображение проигрывает их по очереди и на это время блокирует ввод. Следующий шаг начинается, как только его можно показать: конец предыдущей анимации доигрывается сам.
+The model computes the whole turn at once and returns an ordered list of steps.
+The view plays them one after another, and the input is blocked meanwhile. The next step starts as soon as it can be shown: the end of the previous animation plays on by itself.
 
 ```ts
 const game = createGame(config, new SeededRandom(seed));
@@ -82,243 +82,243 @@ const game = createGame(config, new SeededRandom(seed));
 const result = game.dispatch({ type: 'tap', cell: { col: 3, row: 5 } });
 if (result.accepted) {
   result.steps; // burn → settle → shuffle …
-  result.state; // очки, ходы, заряды бустеров, статус игры
+  result.state; // score, moves, booster charges, game status
 }
 ```
 
-| Шаг       | Что произошло                                                              |
-| --------- | -------------------------------------------------------------------------- |
-| `burn`    | Сгорела группа или область взрыва; цепная реакция — несколько шагов подряд |
-| `swap`    | Два тайла поменялись местами                                               |
-| `settle`  | Тайлы упали в пустоты, сверху досыпались новые                             |
-| `shuffle` | На поле не было ходов, тайлы перемешаны                                    |
+| Step      | What happened                                                                     |
+| --------- | --------------------------------------------------------------------------------- |
+| `burn`    | A group or the area of a blast burned; a chain reaction is several steps in a row |
+| `swap`    | Two tiles changed places                                                          |
+| `settle`  | Tiles fell into the gaps, and new ones dropped in from above                      |
+| `shuffle` | There were no moves on the board, so the tiles were reshuffled                    |
 
-Что это даёт:
+What this gives:
 
-- **Модель не знает о времени и анимациях.** Её можно запускать в Node: в тестах и в симуляции баланса.
-- **Игра воспроизводима.** Вся случайность идёт через `IRandom`, поэтому сид и список действий полностью задают партию.
-- **Отображение не может разойтись с моделью.** Тест-инвариант применяет шаги к полю «до хода» и сверяет результат с полем модели после каждого действия в 160 случайных партиях.
+- **The model knows nothing about time and animations.** It can run in Node: in the tests and in the balance simulation.
+- **A game can be reproduced.** All the randomness goes through `IRandom`, so the seed and the list of actions define a game completely.
+- **The view cannot drift away from the model.** After every action in 160 random games an invariant test applies the steps to the board as it was before the turn and compares the result with the board of the model.
 
-### Сценарий игры
+### The game scenario
 
-`GamePresenter` ведёт партию: получает тапы, отправляет действия в ядро и по шагам показывает результат. Об экране он знает только четыре контракта: `IBoardView` (поле), `IHudView` (счётчики и объявления), `IBoostersView` (кнопки бустеров) и `IResultView` (экран конца игры).
-Cocos реализует их компонентами, тесты — подставным экраном, который записывает, что и в каком порядке ему показали.
+`GamePresenter` runs the game: it receives taps, sends actions to the core and shows the result step by step. All it knows about the screen is four contracts: `IBoardView` (the board), `IHudView` (the counters and announcements), `IBoostersView` (the booster buttons) and `IResultView` (the end screen).
+Cocos implements them with components, the tests with a fake screen that records what it was shown and in what order.
 
-- **Пока ход показывается, ввод игнорируется.** Модель уже в новой позиции, а на экране ещё старая: действовать по ней нельзя. Тапы не копятся: отложенный сжёг бы не то, что игрок видел под пальцем. Ввод открывается, как только приземлился последний тайл, обычно через 0,4–0,8 с после тапа.
-- **Счёт растёт вместе с анимацией.** Ход и заряд бустера списываются сразу, очки прибавляются на каждом шаге сгорания.
-- **Модель — источник истины.** Если показ хода сломался, поле перерисовывается по модели, счётчики приводятся к ней, игра продолжается.
-- **Тапы в действия превращает `ActionComposer`.** Обычный тап — действие сам по себе, бомба меняет смысл следующего тапа, телепорту нужны два. Действие, которое игра отклонила, бустер не сбрасывает: игрок пробует ещё раз.
+- **While a turn is being shown, input is ignored.** The model is already in the new position, but the screen still shows the old one, and acting on it would be wrong. Taps are not queued: a delayed one would burn something other than what the player saw under the finger. The input opens as soon as the last tile has landed, usually 0.4–0.8 s after the tap.
+- **The score grows along with the animation.** The move and the booster charge are taken at once, the points are added at every burn step.
+- **The model is the source of truth.** If showing a turn fails, the board is redrawn from the model, the counters are brought in line with it, and the game goes on.
+- **`ActionComposer` turns taps into actions.** A plain tap is an action by itself, the bomb changes the meaning of the next tap, and the teleport needs two taps. If the game rejects an action, the booster stays in hand, so the player can try again.
 
-### Карта ядра
+### Map of the core
 
-| Папка                 | Содержимое                                                                   |
-| --------------------- | ---------------------------------------------------------------------------- |
-| `core/board`          | `Board`, тайлы, координаты, фабрика тайлов                                   |
-| `core/rules`          | Поиск группы, гравитация, досыпка, поиск ходов, перемешивание, цепные взрывы |
-| `core/shapes`         | Формы области: строка, столбец, радиус, всё поле                             |
-| `core/actions`        | Действия игрока и их обработчики: тап, бомба, телепорт                       |
-| `core/policies`       | Формула очков, правила выдачи супер-тайлов                                   |
-| `core/random`         | `IRandom` и генератор с сидом                                                |
-| `core/Game.ts`        | Фасад: `dispatch(action)` и конвейер хода                                    |
-| `core/GameFactory.ts` | Единственное место, где собираются зависимости ядра                          |
+| Path                  | Contents                                                                   |
+| --------------------- | -------------------------------------------------------------------------- |
+| `core/board`          | `Board`, tiles, coordinates, the tile factory                              |
+| `core/rules`          | Finding a group, gravity, refill, finding moves, reshuffling, chain blasts |
+| `core/shapes`         | Area shapes: row, column, radius, whole board                              |
+| `core/actions`        | The player's actions and their handlers: tap, bomb, teleport               |
+| `core/policies`       | The score formula, the rules for awarding super tiles                      |
+| `core/random`         | `IRandom` and a seeded generator                                           |
+| `core/Game.ts`        | The facade: `dispatch(action)` and the turn pipeline                       |
+| `core/GameFactory.ts` | The only place where the dependencies of the core are put together         |
 
-### Как расширять
+### How to extend it
 
-Начинать нужно с нового вида в типах: почти всё, что от него зависит, записано в `Record` или `switch` по видам, и с пропуском проект не компилируется. О том, что в последнем столбце, нужно помнить самому.
+Start with a new kind in the types: almost everything that depends on it is written as a `Record` or a `switch` over the kinds, and the project does not compile while something is missing. The last column is what you have to remember yourself.
 
-| Что добавляется                                          | Потребует компилятор                                                                                                                                         | Компилятор не заметит                                                     |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
-| **Супер-тайл:** вид в `SUPER_TILE_KINDS`                 | Форма в `GameFactory`, кадр в `TileView`, скорость и расстояние волны в `BurnChoreography`, вид взрыва в `StepPlayer.showBlast`                              | Правило выдачи в `GameConfig.superTiles.rules`, картинка в префабе `Tile` |
-| **Бустер:** действие в `GameAction`, вид в `BoosterKind` | Обработчик `IActionHandler` в `GameFactory`, заряды в `GameState` (начальные и в снимке) и в `GameConfig`, ветка в `ActionComposer`, кнопка в `BoostersView` | Проверка зарядов в `validateGameConfig`, кнопка в сцене                   |
-| **Формула очков:** реализация `IScorePolicy`             | —                                                                                                                                                            | Подстановка в `GameFactory`                                               |
+| What is added                                                   | The compiler will ask for                                                                                                                                                         | The compiler will not notice                                                   |
+| --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| **Super tile:** a kind in `SUPER_TILE_KINDS`                    | A shape in `GameFactory`, a sprite frame in `TileView`, the speed and the distance of the wave in `BurnChoreography`, the look of the blast in `StepPlayer.showBlast`             | An award rule in `GameConfig.superTiles.rules`, a picture in the `Tile` prefab |
+| **Booster:** an action in `GameAction`, a kind in `BoosterKind` | An `IActionHandler` in `GameFactory`, charges in `GameState` (the initial ones and in the snapshot) and in `GameConfig`, a branch in `ActionComposer`, a button in `BoostersView` | A check of the charges in `validateGameConfig`, a button in the scene          |
+| **Score formula:** an implementation of `IScorePolicy`          | —                                                                                                                                                                                 | Plugging it into `GameFactory`                                                 |
 
-Конвейер хода в `Game` ни в одном из этих случаев не меняется. В тестах компилятор тоже найдёт пропуски: символ супер-тайла в `AsciiBoard`, его форму и заряды бустера в конфигах.
-Если забыть картинку в префабе или кнопку в сцене, игра напишет об этом в консоль. Без правила выдачи новый супер-тайл просто не появится.
+The turn pipeline in `Game` does not change in any of these cases. In the tests the compiler finds what is missing as well: the symbol of the super tile in `AsciiBoard`, its shape and the booster charges in the configs.
+If the picture in the prefab or the button in the scene is forgotten, the game reports it in the console. Without an award rule the new super tile simply never appears.
 
-## Отображение на Cocos
+## The view in Cocos
 
 ```
-Canvas            1080 × 1920; GameBootstrap собирает игру
+Canvas            1080 × 1920; GameBootstrap puts the game together
 ├─ Main Camera
-├─ Background     фон из макета; BackgroundCover растягивает его на всё окно
-├─ Hud            HudView: шар с ходами, плашка с очками
+├─ Background     the background from the mockup; BackgroundCover spreads it over the whole window
+├─ Hud            HudView: the ball with the moves, the panel with the score
 ├─ Field
-│  ├─ Frame       рамка поля, 9-slice
-│  ├─ Board       BoardView и маска
-│  │  ├─ Tiles    сюда BoardTiles добавляет тайлы из префаба Tile
-│  │  └─ Effects  BurnEffects: осколки, следы ракет, ударные волны
-│  └─ Popups      ScorePopups: очки, всплывающие над полем
-├─ Boosters       BoostersView: заголовок и две кнопки BoosterButton
-├─ Toast          объявление поверх поля
-└─ Result         ResultView: окно конца игры, скрыто до конца партии
+│  ├─ Frame       the frame of the board, 9-slice
+│  ├─ Board       BoardView and a mask
+│  │  ├─ Tiles    BoardTiles puts the tiles here, made from the Tile prefab
+│  │  └─ Effects  BurnEffects: shards, rocket trails, shock waves
+│  └─ Popups      ScorePopups: points floating up over the board
+├─ Boosters       BoostersView: the title and two BoosterButton buttons
+├─ Toast          an announcement over the board
+└─ Result         ResultView: the end screen, hidden until the game is over
 ```
 
-| Компонент                       | Роль                                                                                         |
-| ------------------------------- | -------------------------------------------------------------------------------------------- |
-| `GameBootstrap`                 | Точка сборки сцены: создаёт игру и сценарий. Единственный, кто знает обо всех слоях          |
-| `BoardView`                     | Поле: вписывает сетку в рамку, переводит касания в клетки, остальное отдаёт своим частям     |
-| `TileView`                      | Один тайл: как выглядит каждый вид тайла и как он движется. Живёт в префабе `Tile`           |
-| `BurnEffects`                   | Всё, что видно при сгорании кроме самих тайлов: осколки, следы ракет, ударные волны, вспышка |
-| `ScorePopups`                   | Очки сгорания, всплывающие над полем                                                         |
-| `HudView`                       | Счётчик ходов и очков; очки добегают до нового значения, а не перескакивают                  |
-| `BoostersView`, `BoosterButton` | Кнопки бустеров: заряды, состояние «в руке», отказ при пустом заряде                         |
-| `ResultView`                    | Окно конца игры: итог, причина и кнопка новой партии. Пока открыто, забирает весь ввод       |
-| `Toast`                         | Короткое объявление, например о перемешивании                                                |
-| `BackgroundCover`               | Держит фон на весь экран при любой форме окна                                                |
+| Component                       | Role                                                                                                                     |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `GameBootstrap`                 | The composition root of the scene: creates the game and the scenario. The only component that knows about all the layers |
+| `BoardView`                     | The board: fits the grid into the frame, turns touches into cells and leaves the rest to its parts                       |
+| `TileView`                      | One tile: how every kind of tile looks and how a tile moves. Lives in the `Tile` prefab                                  |
+| `BurnEffects`                   | Everything visible in a burn except the tiles themselves: shards, rocket trails, shock waves, the flash                  |
+| `ScorePopups`                   | The points of a burn, floating up over the board                                                                         |
+| `HudView`                       | The counters of moves and score; the score runs up to a new value instead of jumping to it                               |
+| `BoostersView`, `BoosterButton` | The booster buttons: charges, the "in hand" state, a refusal when there are no charges left                              |
+| `ResultView`                    | The end screen: the outcome, the reason and a button for a new game. While it is open, it takes all the input            |
+| `Toast`                         | A short announcement, for example about a reshuffle                                                                      |
+| `BackgroundCover`               | Keeps the background over the whole screen in a window of any shape                                                      |
 
-Части `BoardView` — обычные классы, сцена о них не знает: `BoardTiles` держит тайлы на поле (узлы из пула, порядок отрисовки, выбор и отказ), `StepPlayer` проигрывает шаги хода, `NodeShaker` встряхивает поле при больших взрывах.
+The parts of `BoardView` are plain classes, and the scene knows nothing about them: `BoardTiles` keeps the tiles on the board (nodes from a pool, draw order, picking and refusing), `StepPlayer` plays the steps of a turn, `NodeShaker` shakes the board in large blasts.
 
-Всё, что можно посчитать без движка, вынесено из компонентов в обычные модули и покрыто тестами: `BoardLayout` (клетка ↔ точка, масштаб поля под область), `CoverFit` (размещение фона), `LaunchOptions` (сид и уровень из адреса), `Texts` (все фразы интерфейса), `BurnChoreography` (в какой момент сгорает каждый тайл).
+Everything that can be computed without the engine is moved out of the components into plain modules and covered by tests: `BoardLayout` (cell ↔ point, scaling the board to its area), `CoverFit` (placing the background), `LaunchOptions` (the seed and the level from the address), `Texts` (all the phrases of the interface), `BurnChoreography` (the moment when each tile burns).
 
-### Как сцена следует макету
+### How the scene follows the mockup
 
-| Вопрос             | Решение                                                                                                                                                            |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Положение панелей  | Координаты и размеры взяты из Figma и сверены наложением сборки на макет: рамки, шар и плашки совпадают, надписи стоят в пределах 1–2 px                           |
-| Панели             | В Figma это компоненты с краями фиксированного размера. Спрайты настроены так же: шапка и рамка поля в натуральном масштабе, панель бустера сжата только по высоте |
-| Размер поля        | 9 × 10. Чтобы десять рядов поместились внутри скруглённой рамки, слой тайлов уменьшен до 0,978; в макете нарисованы только два ряда                                |
-| Порядок отрисовки  | Тайл — кубик 100 × 112, верхние 12 px — его верхняя грань. Верхний ряд рисуется поверх нижнего и закрывает его грань; супер-тайлы и выбранный тайл — поверх всех   |
-| Новые тайлы        | Падают из-за верхнего края: область поля обрезана маской                                                                                                           |
-| Другой размер поля | Поле уменьшается целиком и встаёт по центру рамки; графика не растягивается больше исходного размера                                                               |
-| Шрифт              | Marvin рисует только прописные буквы, поэтому надписи набраны прописными и сдвинуты на несколько пикселей: глифы шрифта-замены стоят там же, где в макете          |
-| Чего нет в макете  | Экран конца игры, объявление о перемешивании и состояние «бустер в руке» собраны из тех же панелей и того же шрифта                                                |
+| Question           | Solution                                                                                                                                                                                         |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Panel positions    | The coordinates and sizes are taken from Figma and were checked by laying the build over the mockup: the frames, the ball and the panels match, the labels are within 1–2 px                     |
+| Panels             | In Figma they are components with edges of a fixed size. The sprites are set up the same way: the header and the board frame at their natural scale, the booster panel compressed in height only |
+| Board size         | 9 × 10. To fit ten rows inside the rounded frame, the tile layer is scaled down to 0.978; only two rows are drawn in the mockup                                                                  |
+| Draw order         | A tile is a 100 × 112 cube, and the upper 12 px are its top face. An upper row is drawn over the lower one and hides its top face; super tiles and the picked tile are drawn over everything     |
+| New tiles          | Fall in from behind the top edge: the area of the board is clipped by a mask                                                                                                                     |
+| Another board size | The board is scaled down as a whole and centered in the frame; the graphics are never stretched beyond their original size                                                                       |
+| Font               | Marvin draws capitals only, so the labels are typed in capitals and shifted by a few pixels: the glyphs of the substitute font stand where they do in the mockup                                 |
+| Not in the mockup  | The end screen, the announcement of a reshuffle and the "booster in hand" state are put together from the same panels and the same font                                                          |
 
-### Разные экраны
+### Different screens
 
-Сцена нарисована под портретный экран 1080 × 1920 и всегда видна целиком. В окне другой формы вокруг неё виден фон: в широком он сдвигается к центру, на высоком телефоне увеличивается.
-В альбомной ориентации телефона клетка сжалась бы до 17 px (iPhone 13), пальцем в неё не попасть. Поэтому там движок кладёт игру набок, верхом вправо, и клетка занимает 31 px. На планшете поворота нет: на iPad клетка и так около 40 px.
-Сборка проверена в окне 16:9 мышью и в эмуляции телефона касаниями, в обеих ориентациях.
+The scene is drawn for a portrait screen of 1080 × 1920 and is always visible as a whole. In a window of another shape the background shows around it: in a wide one it moves towards the center, on a tall phone it is enlarged.
+On a phone in landscape a cell would shrink to 17 px (iPhone 13), too small to hit with a finger. So there the engine lays the game on its side, with the top to the right, and a cell takes 31 px. A tablet is not turned: on an iPad a cell takes about 40 px as it is.
+The build was checked in a 16:9 window with a mouse and in phone emulation with touches, in both orientations.
 
-### Анимации
+### Animations
 
-Физического движка нет: всё движение — твины и простые формулы. Дуга осколка сложена из трёх твинов, ударная волна перерисовывается каждый кадр по формуле.
+There is no physics engine: all the motion is tweens and simple formulas. The arc of a shard is made of three tweens, the shock wave is redrawn every frame by a formula.
 
-| Событие                    | Что видно                                                                                                           |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Сгорает группа             | Сгорание расходится волной от тапнутого тайла; тайл вспыхивает и рассыпается на осколки своего цвета                |
-| Большая группа             | Тайлы стягиваются в клетку тапа, и из неё появляется супер-тайл                                                     |
-| Ракета: строка или столбец | Две «головы» разлетаются по линии и оставляют след света; тайлы сгорают по мере их пролёта                          |
-| Бомба и супер-тайл радиуса | Ударная волна кольцом, поле вздрагивает                                                                             |
-| Супер-тайл всего поля      | Вспышка, волна через всё поле, поле трясёт сильнее                                                                  |
-| Очки                       | Всплывают над местом сгорания; чем их больше, тем крупнее надпись                                                   |
-| Остальное                  | Падение с приземлением, покачивание при пустом тапе, обмен и перемешивание, пульс выбранного тайла и бустера в руке |
+| Event                              | What is seen                                                                                                                               |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| A group burns                      | The burn spreads in a wave from the tapped tile; a tile flashes and shatters into shards of its own color                                  |
+| A large group                      | The tiles are pulled into the tapped cell, and a super tile comes out of it                                                                |
+| A rocket: row or column            | Two "heads" fly apart along the line and leave a trail of light; the tiles burn as the heads pass them                                     |
+| The bomb and the radius super tile | A shock wave in the shape of a ring, the board jolts                                                                                       |
+| The whole-board super tile         | A flash, a wave across the whole board, a stronger shake                                                                                   |
+| Points                             | Float up over the place of the burn; the more of them, the larger the text                                                                 |
+| The rest                           | Falling and landing, a wobble when a tap does nothing, the swap and the reshuffle, the pulse of the picked tile and of the booster in hand |
 
-Осколки и искры берутся из пула и заготовлены при загрузке, а шейдер векторной графики прогрет заранее: первый большой взрыв не даёт рывка. Осколки и свет лежат в разных слоях, поэтому взрыв всего поля рисуется за два десятка вызовов отрисовки.
+Shards and sparks come from a pool that is filled during loading, and the shader of the vector graphics is warmed up in advance: the first large blast causes no stutter. The shards and the light are in different layers, so a blast of the whole board takes about twenty draw calls.
 
-## Правила и принятые решения
+## Rules and decisions
 
-ТЗ оставляет спорные моменты на усмотрение исполнителя. Все значения лежат в `GameConfig`.
+The task leaves open questions to the developer. All the values are in `GameConfig`.
 
-| Вопрос                      | Решение                                                                                                                                                                                                                                                                                            |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Поле                        | 9 × 10, 5 цветов — как в макете                                                                                                                                                                                                                                                                    |
-| Минимальная группа          | 2 тайла                                                                                                                                                                                                                                                                                            |
-| Очки                        | Группа из n тайлов — n² очков; тайл, сгоревший от взрыва, — 2 очка                                                                                                                                                                                                                                 |
-| Цель и ходы                 | 500 очков за 30 ходов, подобрано симуляцией                                                                                                                                                                                                                                                        |
-| Что стоит ход               | Только тап. Бустеры тратят заряд, но не ход                                                                                                                                                                                                                                                        |
-| Бустеры                     | Бомба × 3, радиус 1 (квадрат 3 × 3); телепорт × 5                                                                                                                                                                                                                                                  |
-| Телепорт одинаковых тайлов  | Отклоняется, заряд не тратится                                                                                                                                                                                                                                                                     |
-| Бустер в руке               | Нажатие на кнопку берёт бустер, повторное — убирает; после применения он убирается сам                                                                                                                                                                                                             |
-| Выбор тайла для телепорта   | Первый тап выбирает тайл, повторный тап по нему снимает выбор                                                                                                                                                                                                                                      |
-| Супер-тайлы                 | От 5 тайлов — строка или столбец, от 7 — радиус 2, от 9 — всё поле                                                                                                                                                                                                                                 |
-| Супер-тайл в зоне взрыва    | Срабатывает следом, цепочкой; один и тот же — не больше одного раза                                                                                                                                                                                                                                |
-| Радиус                      | Квадрат со стороной 2R + 1, диагонали входят                                                                                                                                                                                                                                                       |
-| Перемешивание               | 3 на игру; гарантирует ход, если расстановка с ходом существует                                                                                                                                                                                                                                    |
-| Тупик при оставшихся бомбах | Бустер не считается возможным ходом: поле перемешивается, а после третьего раза — поражение, даже если бомбы остались. Иначе перемешивание из ТЗ не срабатывало бы, пока у игрока есть хоть одна бомба, а на старте их три. К тому же ему пришлось бы самому догадаться, что выручит только бустер |
-| Порядок проверки конца хода | Победа → закончились ходы → нет ходов на поле                                                                                                                                                                                                                                                      |
-| Стартовое поле              | Случайное, всегда с хотя бы одним ходом                                                                                                                                                                                                                                                            |
-| Новая партия                | Кнопка на экране конца игры; сид следующей партии на единицу больше                                                                                                                                                                                                                                |
+| Question                        | Decision                                                                                                                                                                                                                                                                                                                                               |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Board                           | 9 × 10, 5 colors, as in the mockup                                                                                                                                                                                                                                                                                                                     |
+| Smallest group                  | 2 tiles                                                                                                                                                                                                                                                                                                                                                |
+| Score                           | A group of n tiles is worth n² points; a tile burned by a blast is worth 2 points                                                                                                                                                                                                                                                                      |
+| Target and moves                | 500 points in 30 moves, chosen by simulation                                                                                                                                                                                                                                                                                                           |
+| What costs a move               | Only a tap. Boosters spend a charge, not a move                                                                                                                                                                                                                                                                                                        |
+| Boosters                        | Bomb × 3, radius 1 (a 3 × 3 square); teleport × 5                                                                                                                                                                                                                                                                                                      |
+| Teleporting identical tiles     | Rejected, the charge is not spent                                                                                                                                                                                                                                                                                                                      |
+| Booster in hand                 | Pressing the button takes the booster, pressing it again puts it back; after use it is put back by itself                                                                                                                                                                                                                                              |
+| Picking a tile for the teleport | The first tap picks a tile, a second tap on the same tile lets it go                                                                                                                                                                                                                                                                                   |
+| Super tiles                     | From 5 tiles: a row or a column; from 7: a radius of 2; from 9: the whole board                                                                                                                                                                                                                                                                        |
+| A super tile inside a blast     | Goes off next, in a chain; the same one no more than once                                                                                                                                                                                                                                                                                              |
+| Radius                          | A square with a side of 2R + 1, diagonals included                                                                                                                                                                                                                                                                                                     |
+| Reshuffles                      | 3 per game; a move is guaranteed if any arrangement of the tiles has one                                                                                                                                                                                                                                                                               |
+| A dead end with bombs left      | A booster does not count as a possible move: the board is reshuffled, and after the third time the game is lost, even if there are bombs left. Otherwise the reshuffle from the task would never happen while the player has at least one bomb, and there are three at the start. Besides, the player would have to guess that only a booster can help |
+| Order of the end-of-turn checks | Win → out of moves → no moves on the board                                                                                                                                                                                                                                                                                                             |
+| Starting board                  | Random, always with at least one move                                                                                                                                                                                                                                                                                                                  |
+| New game                        | A button on the end screen; the seed of the next game is one higher                                                                                                                                                                                                                                                                                    |
 
-## Баланс
+## Balance
 
-`npm run simulate -- --games 3000 --moves 25,30,37` — два бота без бустеров, по 3000 партий на каждое число ходов, цель 500 очков:
+`npm run simulate -- --games 3000 --moves 25,30,37`: two bots without boosters, 3000 games for each number of moves, a target of 500 points:
 
-| Ходов  | Внимательный бот | Невнимательный бот |
-| :----: | :--------------: | :----------------: |
-|   25   |       63%        |        11%         |
-| **30** |     **82%**      |      **22%**       |
-|   37   |       96%        |        43%         |
+| Moves  | Careful bot | Careless bot |
+| :----: | :---------: | :----------: |
+|   25   |     63%     |     11%      |
+| **30** |   **82%**   |   **22%**    |
+|   37   |     96%     |     43%      |
 
-Внимательный бот сразу взрывает супер-тайлы, иначе берёт самую большую группу. Невнимательный жмёт на любую группу.
-При 30 ходах внимательная игра обычно побеждает, а бустеры остаются запасом для игрока.
+The careful bot sets off super tiles at once, otherwise it takes the largest group. The careless one taps any group.
+With 30 moves careful play usually wins, and the boosters remain a reserve for the player.
 
-Тупик на поле 9 × 10 с пятью цветами в симуляции не возник ни разу, поэтому перемешивание проверяется тестами на тесном поле.
+A dead end on a 9 × 10 board with five colors never came up in the simulation, so reshuffling is covered by tests on a tight board.
 
-## Ограничения Cocos Creator 2.4 и как они проверяются
+## Limitations of Cocos Creator 2.4 and how they are checked
 
-| Ограничение                                                            | Проверка                                                                                    |
-| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Редактор компилирует скрипты по одному, в ES5, своим старым TypeScript | `check:cocos` компилирует так же каждый скрипт; `test:es5` прогоняет все тесты на этом коде |
-| Имена скриптов уникальны во всём проекте                               | `check:cocos`                                                                               |
-| `core` и `app` не обращаются к движку                                  | Правила ESLint и `tsconfig.core.json` без DOM и `creator.d.ts`                              |
-| Нет `const enum`, пространств имён и реэкспортов                       | Правила ESLint                                                                              |
-| Физический движок использовать нельзя                                  | Модули физики и коллайдеров исключены из сборки в настройках проекта                        |
-| Движок создаёт компонент ещё при загрузке его скрипта                  | Правило ESLint: класс или константа объявлены выше места, где используются                  |
+| Limitation                                                                     | Check                                                                                        |
+| ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| The editor compiles scripts one at a time, to ES5, with its own old TypeScript | `check:cocos` compiles every script the same way; `test:es5` runs all the tests on that code |
+| Script names must be unique across the whole project                           | `check:cocos`                                                                                |
+| `core` and `app` do not touch the engine                                       | ESLint rules and `tsconfig.core.json` without the DOM and `creator.d.ts`                     |
+| No `const enum`, namespaces or re-exports                                      | ESLint rules                                                                                 |
+| The physics engine must not be used                                            | The physics and collider modules are excluded from the build in the project settings         |
+| The engine creates a component while its script is still loading               | An ESLint rule: a class or a constant is declared above the place where it is used           |
 
-Последняя строка — про то, как движок узнаёт значения свойств по умолчанию: он один раз вызывает конструктор компонента, пока файл скрипта ещё выполняется. Всё, что конструктору нужно, к этому моменту должно быть объявлено. В сборке такая ошибка молчит, а в редакторе попадает в консоль.
+The last row is about how the engine learns the default values of properties: it calls the constructor of a component once while the script file is still running. Everything the constructor needs has to be declared by then. In a build such an error is silent, in the editor it goes to the console.
 
-Вместе с физикой из сборки исключены модули, которые игре не нужны (Spine, DragonBones, TiledMap, WebView и другие): движок в сборке занимает 0,9 МБ, вся сборка — 1,7 МБ.
+Along with physics, the modules the game does not need are excluded from the build (Spine, DragonBones, TiledMap, WebView and others): the engine takes 0.9 MB of the build, the whole build is 1.7 MB.
 
-В редакторах 2.4.0–2.4.3 стоит TypeScript 3.9.2, начиная с 2.4.4 — 4.1.3 (так в примечаниях к выпускам; в установленном 2.4.15 версия проверена). `check:cocos` берёт более старый из двух компиляторов, 3.9.2, поэтому код собирается в любом редакторе линейки 2.4.
+Editors 2.4.0–2.4.3 come with TypeScript 3.9.2, and 2.4.4 and later with 4.1.3 (according to the release notes; in the installed 2.4.15 the version was checked). `check:cocos` uses the older of the two compilers, 3.9.2, so the code builds in any editor of the 2.4 line.
 
-Файл типов движка `creator.d.ts` взят из редактора 2.4.15 с одной правкой: в нём пропущена запятая в перегрузке `load`, из-за чего `tsc` не запускается. Если редактор перезапишет файл, правку нужно повторить.
+The file with the engine types, `creator.d.ts`, is taken from the 2.4.15 editor with one fix: a comma is missing in an overload of `load`, and because of that `tsc` does not run. If the editor overwrites the file, the fix has to be repeated.
 
-## Тесты
+## Tests
 
-217 тестов. Покрытие всего, что работает без движка (ядро, сценарий игры, арифметика и тексты экрана), — 100% строк.
+217 tests. Everything that works without the engine (the core, the game scenario, the arithmetic and the texts of the screen) has 100% line coverage.
 
-- **Правила по отдельности.** Поле в тесте нарисовано текстом, поэтому по тесту видно позицию:
+- **The rules one by one.** The board in a test is drawn as text, so the position can be seen in the test itself:
 
   ```ts
   const board = boardOf([
     'ABA',
-    '-A|', // ракета-строка и ракета-столбец
+    '-A|', // a row rocket and a column rocket
     'BAB',
   ]);
   ```
 
-- **Сценарии целой игры** с заранее заданной «случайностью»: победа, оба вида поражения, награда супер-тайлом, цепная реакция, бустеры, перемешивание.
-- **Сценарий игры** на подставном экране: порядок показа хода, блокировка ввода, оба бустера, конец игры и новая партия, восстановление после сбоя показа.
-- **Инварианты** на 160 случайных партиях: поле всегда заполнено, идентификаторы уникальны, шаги воспроизводят поле, отклонённое действие ничего не меняет, одинаковый сид даёт одинаковую партию.
+- **Whole games** with the "randomness" set in advance: a win, both kinds of loss, a super tile as a reward, a chain reaction, boosters, reshuffling.
+- **The game scenario** on a fake screen: the order in which a turn is shown, blocking the input, both boosters, the end of a game and a new one, recovery when showing a turn fails.
+- **Invariants** in 160 random games: the board is always full, the ids are unique, the steps reproduce the board, a rejected action changes nothing, the same seed gives the same game.
 
-### Сквозной тест в браузере
+### End-to-end test in the browser
 
-Компоненты Cocos проверяет отдельный тест: он играет в собранную игру в Chromium мышью и в WebKit касаниями, как на iPhone. Ту же партию с тем же сидом ведёт ядро, и после каждого действия экран должен показать то же поле, ходы и заряды бустеров, а в конце — те же очки и тот же итог.
-Следующий тап отправляется, как только приземлились тайлы. Если ввод откроется позже, тап пропадёт и тест упадёт.
+The Cocos components are checked by a separate test: it plays the built game in Chromium with a mouse and in WebKit with touches, as on an iPhone. The core plays the same game with the same seed, and after every action the screen has to show the same board, moves and booster charges, and at the end the same score and the same outcome.
+The next tap is sent as soon as the tiles have landed. If the input opens later, the tap is lost and the test fails.
 
 ```bash
-npx playwright install chromium webkit  # один раз: браузеры для теста
-npm run build:web                       # тест играет в последнюю сборку, после правок её нужно обновить
+npx playwright install chromium webkit  # once: the browsers for the test
+npm run build:web                       # the test plays the latest build, so rebuild it after changes
 npm run test:e2e
 ```
 
-Сценарии: победа за 26 ходов, оба вида поражения, новая партия, перемешивание (в том числе такое, которое не помогло), бомба и телепорт сразу после хода, телефон в альбомной ориентации, сбой эффекта в каждом ходе. В `npm run check` и на CI этого теста нет: без редактора собрать игру там нечем.
+The scenarios: a win in 26 moves, both kinds of loss, a new game, a reshuffle (including one that did not help), the bomb and the teleport right after a move, a phone in landscape, an effect that fails in every turn. This test is not a part of `npm run check` and does not run on CI: without the editor there is nothing to build the game with.
 
-## Графика и шрифт
+## Graphics and font
 
-Графика выгружена из макета без изменений: нарезка — из фрейма «Нарезка», фон и иконки бустеров — из общего вида. Имена файлов совпадают с именами слоёв.
-В сборку фон попадает в JPEG: 47 КБ вместо 720, на глаз разницы нет. Сжатие задано в настройках текстуры, сам PNG не тронут.
+The graphics are exported from the mockup without changes: the slices from the frame set aside for them, the background and the booster icons from the overall view. The file names match the names of the layers.
+The background goes into the build as a JPEG: 47 KB instead of 720, with no visible difference. The compression is set in the settings of the texture, the PNG itself is untouched.
 
-Страница сборки своя, а не стандартная от редактора: файлы из `build-templates/web-mobile` редактор кладёт поверх своих. Заставка загрузки выкрашена в цвета фона игры, её картинка и иконка вкладки собраны из тайлов макета.
+The page of the build is our own, not the default one of the editor: the editor puts the files from `build-templates/web-mobile` over its own. The loading screen is painted in the colors of the game background, and its picture and the tab icon are put together from the tiles of the mockup.
 
-Шрифт в макете — Marvin от Canada Type. Он платный, и его лицензия запрещает выкладывать файл шрифта в открытый доступ, поэтому в публичном репозитории и в сборке на GitHub Pages его быть не может.
-Вместо него взят самый близкий по характеру свободный шрифт с кириллицей — [Shantell Sans](https://github.com/arrowtype/shantell-sans) ExtraBold версии 1.011 под лицензией SIL OFL 1.1. Файл лежит в `assets/fonts` без изменений, рядом — текст лицензии.
+The font in the mockup is Marvin by Canada Type. It is a paid font, and its license forbids making the font file publicly available, so it cannot be in a public repository or in the build on GitHub Pages.
+The interface of the game is in Russian, so its place is taken by the free font with Cyrillic letters that is closest to it in style: [Shantell Sans](https://github.com/arrowtype/shantell-sans) ExtraBold, version 1.011, under the SIL OFL 1.1 license. The file is in `assets/fonts` without changes, next to the text of the license.
 
-## Структура
+## Project structure
 
 ```
-assets/scripts/core   правила игры, чистый TypeScript
-assets/scripts/app    сценарий игры, чистый TypeScript
-assets/scripts/view   компоненты Cocos и арифметика экрана
-assets/scenes         сцена игры
-assets/prefabs        префабы: тайл, осколок, искра, всплывающие очки
-assets/textures       графика из макета: тайлы, панели интерфейса, фон
-assets/fonts          шрифт интерфейса и его лицензия
-settings              настройки проекта и сборки Cocos
-build-templates       страница веб-сборки: заголовок, заставка загрузки, иконка вкладки
-creator.d.ts          типы движка из редактора
-tests                 тесты и помощники
-e2e                   сквозной тест собранной игры в браузере
-tools                 симуляция баланса, проверки совместимости с Cocos, сборка и выкладка
-.github/workflows     проверки кода на CI
+assets/scripts/core   the rules of the game, pure TypeScript
+assets/scripts/app    the game scenario, pure TypeScript
+assets/scripts/view   Cocos components and the arithmetic of the screen
+assets/scenes         the scene of the game
+assets/prefabs        prefabs: tile, shard, spark, floating points
+assets/textures       graphics from the mockup: tiles, interface panels, background
+assets/fonts          the font of the interface and its license
+settings              project and build settings of Cocos
+build-templates       the page of the web build: title, loading screen, tab icon
+creator.d.ts          engine types from the editor
+tests                 tests and helpers
+e2e                   the end-to-end test of the built game in the browser
+tools                 balance simulation, Cocos compatibility checks, build and deploy
+.github/workflows     code checks on CI
 ```
