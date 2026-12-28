@@ -6,7 +6,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       // Everything that runs without the engine: the rules, the scenario and the plain
-      // arithmetic of the view. Components that need Cocos are checked in the browser.
+      // arithmetic of the view. Components that need Cocos are checked in the browser: see e2e/.
       include: [
         'assets/scripts/core/**/*.ts',
         'assets/scripts/app/**/*.ts',

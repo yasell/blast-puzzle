@@ -65,7 +65,7 @@ function specOf(symbol: string): TileSpec {
   return kind;
 }
 
-function symbolOf(tile: Tile | null): string {
+export function symbolOf(tile: Tile | null): string {
   if (tile === null) {
     return EMPTY;
   }

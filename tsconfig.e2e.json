@@ -1,0 +1,9 @@
+{
+  // End-to-end tests: they run in Node, but hand some of their functions over to the page, where
+  // the DOM and the engine are. Everything else that runs in Node is checked without those two.
+  "extends": "./tsconfig.node.json",
+  "compilerOptions": {
+    "lib": ["es2022", "dom"]
+  },
+  "include": ["e2e/**/*.ts", "creator.d.ts"]
+}

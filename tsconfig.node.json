@@ -19,5 +19,11 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["tests/**/*.ts", "tools/**/*.ts", "vitest.config.mts", "vitest.es5.config.mts"]
+  "include": [
+    "tests/**/*.ts",
+    "tools/**/*.ts",
+    "vitest.config.mts",
+    "vitest.es5.config.mts",
+    "vitest.e2e.config.mts"
+  ]
 }
