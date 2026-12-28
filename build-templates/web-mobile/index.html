@@ -2,7 +2,8 @@
 <!--
   The page that hosts the web build. The editor copies this folder over its own output, so this
   file replaces the page Cocos Creator generates. The loading sequence at the bottom is the
-  editor's own; the title, the language, the description and the loading screen are ours.
+  editor's own; the title, the language, the description, the loading screen and the orientation
+  on phones are ours.
 -->
 <html lang="ru">
   <head>
@@ -65,6 +66,12 @@
         var debug = window._CCSettings.debug;
         var splash = document.getElementById('splash');
         splash.style.display = 'block';
+
+        // The scene is a portrait one. On a phone held sideways it would shrink until a finger could
+        // not hit a tile, so there the engine is asked to turn the game. A tablet has enough room.
+        if (Math.min(screen.width, screen.height) < 600) {
+          window._CCSettings.orientation = 'portrait';
+        }
 
         function loadScript(moduleName, cb) {
           function scriptLoaded() {

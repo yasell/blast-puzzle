@@ -38,6 +38,8 @@ export const PHONE: Platform = {
   tap: (page, at) => page.touchscreen.tap(at.x, at.y),
 };
 
+export const PHONE_SIDEWAYS: Platform = { ...PHONE, device: devices['iPhone 13 landscape'] };
+
 /**
  * Opens the built game and hands its page over to the scenario. An uncaught error in the page
  * fails the scenario at once, whatever it is waiting for at that moment.

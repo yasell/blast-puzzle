@@ -8,7 +8,7 @@ import { SeededRandom } from '../assets/scripts/core/random/SeededRandom';
 import { PossibleMove } from '../assets/scripts/core/rules/MoveFinder';
 import { TurnStep } from '../assets/scripts/core/TurnResult';
 import { at } from '../tests/helpers/Cells';
-import { DESKTOP, PHONE, Platform, openBuild } from './BuiltGame';
+import { DESKTOP, PHONE, PHONE_SIDEWAYS, Platform, openBuild } from './BuiltGame';
 import { GameScreen, finalPositionOf, positionOf } from './GameScreen';
 
 /** The level numbers a scenario sets, named the same in the config and in the address. */
@@ -54,6 +54,15 @@ async function act(
   }
   await screen.shows(positionOf(game), `After ${JSON.stringify(action)}`);
   return turn.steps;
+}
+
+/** One action of every kind, each of them right after the one before. */
+async function playEveryAction(screen: GameScreen, game: Game): Promise<void> {
+  await act(screen, game, bestTap(game));
+  await act(screen, game, { type: 'teleport', from: at(0, 0), to: at(8, 9) });
+  await act(screen, game, { type: 'bomb', cell: at(4, 5) });
+
+  await screen.shows(finalPositionOf(game));
 }
 
 /** What a careful player taps: a super tile if there is one, otherwise the largest group. */
@@ -127,12 +136,13 @@ describe.concurrent('the built game', () => {
   });
 
   it('takes a booster right after a move', async () => {
-    await playSideBySide(DESKTOP, 42, {}, async (screen, game) => {
-      await act(screen, game, bestTap(game));
-      await act(screen, game, { type: 'teleport', from: at(0, 0), to: at(8, 9) });
-      await act(screen, game, { type: 'bomb', cell: at(4, 5) });
+    await playSideBySide(DESKTOP, 42, {}, playEveryAction);
+  });
 
-      await screen.shows(finalPositionOf(game));
+  it('turns on a phone held sideways, so its cells stay large enough for a finger', async () => {
+    await playSideBySide(PHONE_SIDEWAYS, 42, {}, async (screen, game) => {
+      expect(await screen.cellSide()).toBeGreaterThan(30);
+      await playEveryAction(screen, game);
     });
   });
 

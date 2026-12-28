@@ -115,6 +115,13 @@ export class GameScreen {
     await this.tapNode('Canvas/Result/Window/Panel/Restart');
   }
 
+  /** The side of a cell on the page, in CSS pixels: what a finger has to hit. */
+  public async cellSide(): Promise<number> {
+    const first = await this.locate(TILE_LAYER, this.layout.positionOf({ col: 0, row: 0 }));
+    const next = await this.locate(TILE_LAYER, this.layout.positionOf({ col: 1, row: 0 }));
+    return Math.hypot(next.x - first.x, next.y - first.y);
+  }
+
   /** From now on no tile can burst: the effect fails with this error, as if it had a bug. */
   public async breakBursts(message: string): Promise<void> {
     await this.page.evaluate(failOnBurst, message);
@@ -125,7 +132,11 @@ export class GameScreen {
   }
 
   private async tapNode(path: string, offset: Point = { x: 0, y: 0 }): Promise<void> {
-    await this.platform.tap(this.page, await this.page.evaluate(pointOnPage, { path, offset }));
+    await this.platform.tap(this.page, await this.locate(path, offset));
+  }
+
+  private locate(path: string, offset: Point): Promise<Point> {
+    return this.page.evaluate(pointOnPage, { path, offset });
   }
 
   private async look(): Promise<Picture> {
@@ -200,9 +211,14 @@ function pointOnPage({ path, offset }: { path: string; offset: Point }): Point {
   const canvas = cc.game.canvas;
   const box = canvas.getBoundingClientRect();
   const viewport = cc.view.getViewportRect();
+  // The point on the canvas, in its own pixels and from its top left corner.
+  const x = world.x * cc.view.getScaleX() + viewport.x;
+  const y = canvas.height - (world.y * cc.view.getScaleY() + viewport.y);
+  if (box.width > box.height !== canvas.width > canvas.height) {
+    // The engine has turned the canvas a quarter clockwise: its top is on the right.
+    const density = canvas.width / box.height;
+    return { x: box.right - y / density, y: box.top + x / density };
+  }
   const density = canvas.width / box.width;
-  return {
-    x: box.left + (world.x * cc.view.getScaleX() + viewport.x) / density,
-    y: box.top + (canvas.height - (world.y * cc.view.getScaleY() + viewport.y)) / density,
-  };
+  return { x: box.left + x / density, y: box.top + y / density };
 }
