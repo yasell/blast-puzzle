@@ -46,7 +46,8 @@ export class GameBootstrap extends cc.Component {
     let seed = seedFromQuery(query) ?? Date.now();
     const newGame = (): Game => {
       // The seed is all it takes to replay a game: open the page with ?seed=<number>.
-      cc.log(`Blast Puzzle: seed ${seed}`);
+      // eslint-disable-next-line no-console -- cc.log is silent in a release build
+      console.log(`Blast Puzzle: seed ${seed}`);
       return createGame(level, new SeededRandom(seed++));
     };
 
