@@ -89,7 +89,10 @@ describe.concurrent('the built game', () => {
 
       await screen.tapRestart();
 
-      await screen.shows({ ...finalPositionOf(newGame(43, level)), result: null });
+      const next = newGame(43, level);
+      const { score } = await screen.shows(positionOf(next));
+      expect(score).toBe('0/500'); // at once, not counted down from the last game
+      await screen.shows({ ...finalPositionOf(next), result: null });
     });
   });
 

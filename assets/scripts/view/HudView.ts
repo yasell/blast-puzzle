@@ -54,10 +54,12 @@ export class HudView extends cc.Component implements IHudView {
       node.scale = SCORE_POP_SCALE;
       cc.tween(node).to(SCORE_POP_TIME, { scale: 1 }, { easing: 'backOut' }).start();
     }
+    // Within a game the score only grows, so a smaller one means that a new game has begun.
+    const isNewGame = this.shownScore === null || score < this.score;
     this.score = score;
     this.targetScore = targetScore;
-    if (this.shownScore === null) {
-      this.shownScore = score; // the first value appears at once
+    if (isNewGame) {
+      this.shownScore = score; // the first value of a game appears at once
     }
     this.renderScore();
   }
@@ -74,8 +76,8 @@ export class HudView extends cc.Component implements IHudView {
       return;
     }
     const gap = this.score - this.shownScore;
-    const step = Math.max(1, Math.round(Math.abs(gap) * Math.min(1, dt * SCORE_COUNT_SPEED)));
-    this.shownScore += gap > 0 ? Math.min(step, gap) : Math.max(-step, gap);
+    const step = Math.max(1, Math.round(gap * Math.min(1, dt * SCORE_COUNT_SPEED)));
+    this.shownScore += Math.min(step, gap);
     this.renderScore();
   }
 

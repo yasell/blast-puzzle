@@ -74,16 +74,22 @@ export class GameScreen {
     this.layout = new BoardLayout(grid, ANY_AREA, TILE);
   }
 
-  /** Waits until the screen shows all of this. If it never does, fails with the difference. */
-  public async shows(expected: Partial<Picture>, message?: string): Promise<void> {
-    await vi.waitFor(async () => expect(await this.look()).toMatchObject(expected), {
-      timeout: PATIENCE,
-      interval: LOOK_INTERVAL,
-      message,
-    });
+  /**
+   * Waits until the screen shows all of this and returns the first picture that does, with
+   * everything else that was on the screen at that moment. If there is none, fails with the
+   * difference.
+   */
+  public async shows(expected: Partial<Picture>, message?: string): Promise<Picture> {
+    const look = async (): Promise<Picture> => {
+      const picture = await this.look();
+      expect(picture).toMatchObject(expected);
+      return picture;
+    };
+    const picture = await vi.waitFor(look, { timeout: PATIENCE, interval: LOOK_INTERVAL, message });
     // A tile that slows down on its way, as in a reshuffle, may get to its place one frame before
     // the animation is over, and the game takes no taps until it is.
     await this.page.evaluate(() => new Promise(requestAnimationFrame));
+    return picture;
   }
 
   /** Makes the taps that the action consists of. */
