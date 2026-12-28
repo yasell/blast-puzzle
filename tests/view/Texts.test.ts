@@ -54,6 +54,13 @@ describe('the end screen', () => {
     expect(resultTitle(lost)).toBe('ХОДОВ НЕТ');
     expect(resultDetails(lost)).toBe('ОЧКИ: 420 ИЗ 500\nПЕРЕМЕШИВАНИЯ ЗАКОНЧИЛИСЬ');
   });
+
+  it('does not say the reshuffles are over when one of them did not help and more remain', () => {
+    const lost = result({ lossReason: 'noMoves', movesLeft: 12, shufflesLeft: 2 });
+
+    expect(resultTitle(lost)).toBe('ХОДОВ НЕТ');
+    expect(resultDetails(lost)).toBe('ОЧКИ: 420 ИЗ 500\nПЕРЕМЕШИВАНИЕ НЕ ПОМОГЛО');
+  });
 });
 
 describe('the announcement of a reshuffle', () => {

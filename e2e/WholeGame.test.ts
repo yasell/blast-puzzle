@@ -105,6 +105,19 @@ describe.concurrent('the built game', () => {
     });
   });
 
+  it('is lost when a reshuffle cannot help, however many are left', async () => {
+    await playSideBySide(DESKTOP, 2, { cols: 2, rows: 2, colors: 5 }, async (screen, game) => {
+      await act(screen, game, { type: 'tap', cell: at(0, 0) });
+
+      expect(game.snapshot().shufflesLeft).toBe(2);
+      await screen.shows({
+        ...finalPositionOf(game),
+        result: 'ХОДОВ НЕТ',
+        details: 'ОЧКИ: 4 ИЗ 500\nПЕРЕМЕШИВАНИЕ НЕ ПОМОГЛО',
+      });
+    });
+  });
+
   it('takes a booster right after a move', async () => {
     await playSideBySide(DESKTOP, 42, {}, async (screen, game) => {
       await act(screen, game, bestTap(game));

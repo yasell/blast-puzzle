@@ -36,7 +36,10 @@ export function resultDetails(result: GameSnapshot): string {
     return `${score}\nОСТАЛОСЬ ХОДОВ: ${result.movesLeft}`;
   }
   if (result.lossReason === 'noMoves') {
-    return `${score}\nПЕРЕМЕШИВАНИЯ ЗАКОНЧИЛИСЬ`;
+    // With reshuffles to spare the game ends only when no order of these tiles has a move.
+    const reason =
+      result.shufflesLeft > 0 ? 'ПЕРЕМЕШИВАНИЕ НЕ ПОМОГЛО' : 'ПЕРЕМЕШИВАНИЯ ЗАКОНЧИЛИСЬ';
+    return `${score}\n${reason}`;
   }
   return `${score}\nНЕ ХВАТИЛО: ${result.targetScore - result.score}`;
 }

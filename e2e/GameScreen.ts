@@ -37,6 +37,8 @@ export interface Picture {
   readonly teleports: string;
   /** The headline of the end screen, or null while it is closed. */
   readonly result: string | null;
+  /** The lines under the headline, or null as well. */
+  readonly details: string | null;
 }
 
 /** What the screen must show as soon as a turn has been played: the next tap may follow at once. */
@@ -153,6 +155,7 @@ interface Scene extends Omit<Picture, 'tileCount' | 'board'> {
 function readScene(tileLayer: string): Scene {
   const textOf = (path: string): string => cc.find(path).getComponent(cc.Label).string;
   const nodes = cc.find(tileLayer).children;
+  const isOver = cc.find('Canvas/Result/Window').active;
   return {
     tiles: nodes.map((node) => ({
       tile: (node.getComponent('TileView') as TileView).tile,
@@ -166,9 +169,8 @@ function readScene(tileLayer: string): Scene {
     score: textOf('Canvas/Hud/Score'),
     bombs: textOf('Canvas/Boosters/Bomb/Count'),
     teleports: textOf('Canvas/Boosters/Teleport/Count'),
-    result: cc.find('Canvas/Result/Window').active
-      ? textOf('Canvas/Result/Window/Panel/Title')
-      : null,
+    result: isOver ? textOf('Canvas/Result/Window/Panel/Title') : null,
+    details: isOver ? textOf('Canvas/Result/Window/Panel/Details') : null,
   };
 }
 
