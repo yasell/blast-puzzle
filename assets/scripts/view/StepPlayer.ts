@@ -114,10 +114,16 @@ export class StepPlayer {
     const view = this.tiles.take(id);
     const position = this.tiles.positionOf(view.cell);
     const color = view.burstColor;
-    return new Promise<void>((burst) => {
+    return new Promise<void>((burst, fail) => {
       const gone = view.burn(delay, () => {
-        this.effects?.burst(position, color, shards);
-        burst();
+        // Runs inside the loop of the engine. An exception let out of here would come back in every
+        // frame and freeze the game, so it goes to whoever plays the step.
+        try {
+          this.effects?.burst(position, color, shards);
+          burst();
+        } catch (error) {
+          fail(error);
+        }
       });
       void gone.then(() => this.tiles.recycle(view));
     });

@@ -7,7 +7,8 @@ import { Tile } from '../assets/scripts/core/board/Tile';
 import { Game } from '../assets/scripts/core/Game';
 import { BoardLayout } from '../assets/scripts/view/BoardLayout';
 import { Point } from '../assets/scripts/view/Geometry';
-// Only the type: the component itself cannot be loaded without the engine.
+// Only the types: the components themselves cannot be loaded without the engine.
+import type { BurnEffects } from '../assets/scripts/view/BurnEffects';
 import type { TileView } from '../assets/scripts/view/TileView';
 import { symbolOf } from '../tests/helpers/AsciiBoard';
 import { Platform } from './BuiltGame';
@@ -114,6 +115,11 @@ export class GameScreen {
     await this.tapNode('Canvas/Result/Window/Panel/Restart');
   }
 
+  /** From now on no tile can burst: the effect fails with this error, as if it had a bug. */
+  public async breakBursts(message: string): Promise<void> {
+    await this.page.evaluate(failOnBurst, message);
+  }
+
   private async tapCell(cell: Cell): Promise<void> {
     await this.tapNode(TILE_LAYER, this.layout.positionOf(cell));
   }
@@ -177,6 +183,14 @@ function readScene(tileLayer: string): Scene {
     teleports: textOf('Canvas/Boosters/Teleport/Count'),
     result: isOver ? textOf('Canvas/Result/Window/Panel/Title') : null,
     details: isOver ? textOf('Canvas/Result/Window/Panel/Details') : null,
+  };
+}
+
+/** Runs in the page as well. */
+function failOnBurst(message: string): void {
+  const effects = cc.find('Canvas/Field/Board/Effects').getComponent('BurnEffects') as BurnEffects;
+  effects.burst = () => {
+    throw new Error(message);
   };
 }
 

@@ -1,3 +1,4 @@
+import { Page } from 'playwright';
 import { describe, expect, it } from 'vitest';
 import { GameAction } from '../assets/scripts/core/actions/GameAction';
 import { Game } from '../assets/scripts/core/Game';
@@ -20,20 +21,24 @@ function newGame(seed: number, level: Level): Game {
 /**
  * Starts the same game in the browser and on the bare rules, and lets the scenario play the two
  * side by side.
+ *
+ * @param ownError see `openBuild`
  */
 async function playSideBySide(
   platform: Platform,
   seed: number,
   level: Level,
   scenario: (screen: GameScreen, game: Game) => Promise<void>,
+  ownError?: string,
 ): Promise<void> {
   const parameters = Object.entries({ seed, ...level }).map(([name, value]) => `${name}=${value}`);
-  await openBuild(platform, `?${parameters.join('&')}`, async (page) => {
+  const play = async (page: Page): Promise<void> => {
     const game = newGame(seed, level);
     const screen = new GameScreen(page, platform, game.board);
     await screen.shows(positionOf(game));
     await scenario(screen, game);
-  });
+  };
+  await openBuild(platform, `?${parameters.join('&')}`, play, ownError);
 }
 
 /** Makes the action in both games and waits until the screen shows what the rules say. */
@@ -129,5 +134,17 @@ describe.concurrent('the built game', () => {
 
       await screen.shows(finalPositionOf(game));
     });
+  });
+
+  it('goes on from the right position when the effects fail in every turn', async () => {
+    const error = 'The burst is broken on purpose';
+    const scenario = async (screen: GameScreen, game: Game): Promise<void> => {
+      await screen.breakBursts(error);
+      for (let turn = 0; turn < 3; turn++) {
+        await act(screen, game, bestTap(game));
+      }
+      await screen.shows(finalPositionOf(game));
+    };
+    await playSideBySide(DESKTOP, 42, {}, scenario, error);
   });
 });

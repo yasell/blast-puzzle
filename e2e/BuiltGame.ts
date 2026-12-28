@@ -43,22 +43,37 @@ export const PHONE: Platform = {
  * fails the scenario at once, whatever it is waiting for at that moment.
  *
  * @param query parameters of the address, the seed and the level: `?seed=42&moves=2`
+ * @param ownError message of an error the scenario causes itself. It has to appear, and any other
+ *   error still fails the scenario
  */
 export async function openBuild(
   platform: Platform,
   query: string,
   scenario: (page: Page) => Promise<void>,
+  ownError?: string,
 ): Promise<void> {
   const browser = await platform.browser.launch();
   try {
     const page = await browser.newPage(platform.device);
     await page.route('**/*', serveFromDisk);
-    const pageError = new Promise<never>((_resolve, reject) => page.once('pageerror', reject));
+    let ownErrors = 0;
+    const pageError = new Promise<never>((_resolve, reject) => {
+      page.on('pageerror', (error) => {
+        if (error.message === ownError) {
+          ownErrors++;
+        } else {
+          reject(error);
+        }
+      });
+    });
     const play = async (): Promise<void> => {
       await page.goto(`${ORIGIN}/${query}`);
       await scenario(page);
     };
     await Promise.race([play(), pageError]);
+    if (ownError !== undefined && ownErrors === 0) {
+      throw new Error(`The scenario is wrong: the page has never failed with "${ownError}"`);
+    }
   } finally {
     await browser.close();
   }
