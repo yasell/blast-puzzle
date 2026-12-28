@@ -1,0 +1,152 @@
+/*
+ * Styles of the page that hosts the web build. The rules for the page, the canvas and the game
+ * container are the editor's own; the loading screen is ours.
+ */
+
+html {
+  -ms-touch-action: none;
+}
+
+body,
+canvas,
+div {
+  display: block;
+  outline: none;
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+
+  user-select: none;
+  -moz-user-select: none;
+  -webkit-user-select: none;
+  -ms-user-select: none;
+}
+
+body {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  margin: 0;
+
+  cursor: default;
+  color: #fff;
+  /* The average color of the game background: nothing darker shows through while it loads. */
+  background-color: #9e535e;
+
+  text-align: center;
+  font-family: 'Trebuchet MS', 'Segoe UI', Helvetica, Arial, sans-serif;
+
+  display: flex;
+  flex-direction: column;
+
+  /* overflow cannot be applied in Cocos2dGameContainer,
+     otherwise child elements will be hidden when Cocos2dGameContainer rotated 90 deg */
+  overflow: hidden;
+}
+
+#Cocos2dGameContainer {
+  position: absolute;
+  margin: 0;
+  left: 0px;
+  top: 0px;
+
+  display: -webkit-box;
+  -webkit-box-orient: horizontal;
+  -webkit-box-align: center;
+  -webkit-box-pack: center;
+}
+
+canvas {
+  background-color: rgba(0, 0, 0, 0);
+}
+
+/*
+ * The loading screen is painted in the colors of the game background, top to bottom, so the
+ * game appears out of the same picture instead of replacing a dark page.
+ */
+#splash {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(#954861, #ad5e67 50%, #985453);
+}
+
+.splash-content {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Three tiles of the game, drawn as one picture. */
+.splash-tiles {
+  width: 210px;
+  height: 78px;
+  background: url(./splash.b5500.png) no-repeat center;
+  background-size: contain;
+}
+
+.splash-title {
+  margin: 18px 0 26px;
+  font-size: 30px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  text-shadow: 0 3px 0 rgba(84, 20, 58, 0.55);
+}
+
+/* The bar repeats the counters of the game: a dark slot in a light blue frame, a pink fill. */
+.progress-bar {
+  width: 240px;
+  max-width: 70%;
+  height: 14px;
+  padding: 3px;
+  border-radius: 12px;
+  background-color: #0c2f5c;
+  box-shadow:
+    0 0 0 3px #49c9e6,
+    0 5px 10px rgba(60, 12, 40, 0.45);
+}
+
+.progress-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 8px;
+  transition: width 0.3s ease-out;
+  background-color: #f0478c;
+}
+
+.stripes span {
+  background-size: 30px 30px;
+  background-image: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.22) 25%,
+    transparent 25%,
+    transparent 50%,
+    rgba(255, 255, 255, 0.22) 50%,
+    rgba(255, 255, 255, 0.22) 75%,
+    transparent 75%,
+    transparent
+  );
+
+  animation: animate-stripes 1s linear infinite;
+}
+
+@keyframes animate-stripes {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 60px 0;
+  }
+}
